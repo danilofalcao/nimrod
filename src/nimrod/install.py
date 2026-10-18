@@ -14,6 +14,8 @@ Everything writes with a ``.nimrod.bak`` backup and is idempotent. Use
 from __future__ import annotations
 
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +38,30 @@ def _bin() -> str:
 
 def _render(text: str, binary: str) -> str:
     return text.replace("__NIMROD_BIN__", binary)
+
+
+def _opencode_major() -> int:
+    """Major version of the installed opencode binary (2 for OpenCode V2).
+
+    OpenCode V1 and V2 use different plugin APIs, so the installer has to pick
+    the matching template. ``NIMROD_OPENCODE_MAJOR`` overrides detection.
+    """
+    override = os.environ.get("NIMROD_OPENCODE_MAJOR")
+    if override:
+        try:
+            return int(override)
+        except ValueError:
+            pass
+    exe = shutil.which("opencode")
+    if not exe:
+        return 1
+    try:
+        proc = subprocess.run([exe, "--version"], capture_output=True,
+                              text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return 1
+    match = re.search(r"(\d+)\.", proc.stdout or "")
+    return int(match.group(1)) if match else 1
 
 
 def _backup(path: Path) -> None:
@@ -100,13 +126,14 @@ def _merge_hooks_json(path: Path, script: Path, agent: str, dry: bool) -> None:
 
 def install_opencode_plugin(binary: str, dry: bool) -> Path:
     target = Path.home() / ".config" / "opencode" / "plugins" / "nimrod-context.js"
-    content = _render((REPO_HOOKS / "opencode-nimrod.js").read_text(encoding="utf-8"), binary)
+    template = "opencode-nimrod-v2.js" if _opencode_major() >= 2 else "opencode-nimrod.js"
+    content = _render((REPO_HOOKS / template).read_text(encoding="utf-8"), binary)
     if dry:
-        print(f"[dry-run] write {target}")
+        print(f"[dry-run] write {target} (from {template})")
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(content, encoding="utf-8")
-    print(f"wrote {target}")
+    print(f"wrote {target} (from {template})")
     return target
 
 
