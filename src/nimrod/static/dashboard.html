@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimrod — Analytics Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='18'%3EN%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #080a0f;
+    --bg-elev: #0d1119;
+    --bg-card: #101520;
+    --bg-subtle: #141a27;
+    --bg-hover: #192132;
+    --border: #1e2739;
+    --border-strong: #2a364e;
+    --border-soft: rgba(255, 255, 255, 0.05);
+    --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --text: #eef2f9;
+    --text-sec: #b6c2d6;
+    --text-muted: #7c8ba6;
+    --text-dim: #52607a;
+    --accent: #6366f1;
+    --accent-hi: #818cf8;
+    --accent-soft: rgba(99, 102, 241, 0.14);
+    --good: #10b981;
+    --warn: #f59e0b;
+    --bad: #f43f5e;
+    --info: #38bdf8;
+    --violet: #a78bfa;
+    --hover-col: rgba(148, 163, 184, 0.07);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    --heat-0: #171e2e;
+    --heat-1: #1e3557;
+    --heat-2: #2c528c;
+    --heat-3: #4f63d6;
+    --heat-4: #818cf8;
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 12px;
+    --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237c8ba6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6fa;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-hover: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --border-soft: #f1f5f9;
+    --card-sheen: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --text: #0f172a;
+    --text-sec: #334155;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --accent: #4f46e5;
+    --accent-hi: #4338ca;
+    --accent-soft: rgba(79, 70, 229, 0.09);
+    --hover-col: rgba(79, 70, 229, 0.05);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.14);
+    --heat-0: #eaeff7;
+    --heat-1: #c7d7fe;
+    --heat-2: #8ea9fb;
+    --heat-3: #6366f1;
+    --heat-4: #4338ca;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Custom thin scrollbars */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text-muted); }
+  .sec { color: var(--text-sec); }
+  .dim { color: var(--text-dim); }
+  .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Loading bar */
+  .loading-bar {
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--info));
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    z-index: 120;
+    transition: width 0.22s ease, opacity 0.2s ease;
+  }
+
+  /* Sticky Shell Header */
+  .shell-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .topbar-row {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%);
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand-title h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sep-dot { color: var(--border-strong); }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Controls */
+  button, select, input[type="search"] {
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--text);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    height: 32px;
+    padding: 0 10px;
+    outline: none;
+    transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  }
+  button {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  button svg { width: 14px; height: 14px; flex-shrink: 0; }
+  button:hover:not(:disabled), select:hover:not(:disabled), input[type="search"]:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
+  button:focus-visible, select:focus-visible, input[type="search"]:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  button:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+  button.ghost:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); border-color: transparent; }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 26px;
+    background-image: var(--chevron);
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    max-width: 215px;
+    text-overflow: ellipsis;
+  }
+
+  /* Filter strip */
+  .filterbar {
+    border-top: 1px solid var(--border-soft);
+    background: color-mix(in srgb, var(--bg-subtle) 65%, transparent);
+  }
+  .filterbar-row {
+    min-height: 44px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .v-div {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 2px;
+  }
+
+  /* Segmented control */
+  .seg {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 1px;
+  }
+  .seg button {
+    height: 26px;
+    padding: 0 10px;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .seg button:hover:not(:disabled) { color: var(--text); background: var(--bg-hover); }
+  .seg button.active {
+    background: var(--bg-hover);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+  .seg.accent-seg button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Switch toggle */
+  .switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    font-size: 12px;
+    color: var(--text-sec);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.14s ease;
+  }
+  .switch-wrap:hover { border-color: var(--border-strong); }
+  .switch-wrap input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch-track {
+    width: 28px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    position: relative;
+    transition: background 0.16s ease;
+    flex-shrink: 0;
+  }
+  .switch-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .switch-wrap input:checked + .switch-track { background: var(--accent); }
+  .switch-wrap input:checked + .switch-track::after { transform: translateX(12px); }
+
+  /* Tabs */
+  .tabs-strip {
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .tabs-row {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-row::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    position: relative;
+    height: 44px;
+    padding: 0 2px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    gap: 7px;
+  }
+  .tab-btn:hover { background: transparent; color: var(--text); }
+  .tab-btn.active {
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .tab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+  }
+  .tab-count {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .tab-btn.active .tab-count {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    color: var(--accent-hi);
+  }
+
+  /* Pills & Badges */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .pill.live {
+    color: var(--good);
+    border-color: color-mix(in srgb, var(--good) 32%, transparent);
+    background: color-mix(in srgb, var(--good) 10%, transparent);
+  }
+  .pill.static {
+    color: var(--warn);
+    border-color: color-mix(in srgb, var(--warn) 32%, transparent);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+  }
+  .pill.accent {
+    color: var(--accent-hi);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    background: var(--accent-soft);
+  }
+  .pill.warn {
+    color: var(--warn);
+    border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+  }
+  .pill.bad {
+    color: var(--bad);
+    border-color: color-mix(in srgb, var(--bad) 35%, transparent);
+    background: color-mix(in srgb, var(--bad) 10%, transparent);
+  }
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .agent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Main content & grids */
+  main {
+    padding-top: 20px;
+    padding-bottom: 64px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.16s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+  .section { margin-top: 16px; }
+  .grid { display: grid; gap: 16px; }
+  .grid-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-main-side { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .grid-heat-pair { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+
+  @media (max-width: 1120px) {
+    .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-main-side, .grid-heat-pair, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 780px) {
+    .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    .container { padding-left: 14px; padding-right: 14px; }
+  }
+
+  /* KPI Cards (strictly uniform 4x2) */
+  .kpi {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    box-shadow: var(--card-sheen);
+    border-radius: var(--radius-lg);
+    padding: 15px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 108px;
+    min-width: 0;
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--kpi-accent, transparent);
+    opacity: 0.7;
+  }
+  .kpi:hover { border-color: var(--border-strong); }
+  .kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+  .kpi-icon {
+    color: var(--text-dim);
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+  .kpi-value {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 6px 0 4px;
+    color: var(--text);
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 5-column symmetric rhythm strip */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    box-shadow: var(--card-sheen);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  @media (max-width: 900px) {
+    .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .stat-cell {
+    padding: 12px 16px;
+    border-right: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-cell-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .stat-cell-val {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat-cell-val small {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--text-dim);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    box-shadow: var(--card-sheen);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .card-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Two-layer aligned metric bars (zero x-jitter!) */
+  .metric-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .metric-list.scrollable {
+    max-height: 580px;
+    overflow-y: auto;
+    padding-right: 4px;
+    flex: 1;
+  }
+  .metric-row {
+    padding: 7px 8px;
+    border-radius: 7px;
+    transition: background 0.12s ease;
+  }
+  .metric-row.clickable { cursor: pointer; }
+  .metric-row.clickable:hover { background: var(--bg-hover); }
+  .metric-row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 5px;
+  }
+  .metric-name {
+    min-width: 0;
+    flex: 1;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .metric-val {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .metric-val strong { color: var(--text); font-weight: 600; }
+  .metric-track {
+    height: 5px;
+    border-radius: 999px;
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+  }
+  .metric-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Tables */
+  .table-shell {
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg-card);
+  }
+  .table-shell.fill {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .table-scroll {
+    overflow: auto;
+    max-height: 430px;
+  }
+  .table-scroll.tall { max-height: 520px; }
+  .table-scroll.fill { flex: 1; max-height: 860px; }
+  .table-scroll.auto { max-height: none; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-subtle);
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th.r, td.r { text-align: right; }
+  tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+    color: var(--text-sec);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td strong { color: var(--text); font-weight: 600; }
+  tbody tr { transition: background 0.1s ease; }
+  tbody tr:hover { background: var(--bg-hover); }
+  tbody tr.clickable { cursor: pointer; }
+
+  .file-cell-name { font-weight: 600; color: var(--text); font-family: var(--font-mono); font-size: 12px; }
+  .file-cell-dir { font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); margin-top: 1px; }
+
+  /* Charts */
+  .svg-wrap { width: 100%; overflow-x: auto; }
+  svg { display: block; }
+  svg text { fill: var(--text-muted); font-family: var(--font-sans); }
+  .svg-mono { font-family: var(--font-mono); }
+
+  .heat-scale {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .heat-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 2.5px;
+    display: inline-block;
+  }
+
+  .heatmap-cell { rx: 3; ry: 3; cursor: pointer; transition: opacity 0.1s ease; }
+  .heatmap-cell:hover { stroke: var(--text); stroke-width: 1.5; }
+
+  /* Clock matrix */
+  .clock-grid {
+    display: grid;
+    grid-template-columns: 32px repeat(24, minmax(10px, 1fr));
+    gap: 4px;
+    align-items: center;
+  }
+  .clock-lbl { font-size: 11px; color: var(--text-muted); text-align: right; padding-right: 4px; font-weight: 500; }
+  .clock-hr { font-size: 10px; color: var(--text-dim); text-align: center; font-family: var(--font-mono); padding-bottom: 2px; }
+  .clock-cell {
+    height: 18px;
+    border-radius: 3.5px;
+    cursor: default;
+    transition: transform 0.1s ease, outline 0.1s ease;
+  }
+  .clock-cell:hover { transform: scale(1.18); outline: 1.5px solid var(--text); z-index: 2; }
+
+  /* Agent Donut + Breakdown */
+  .donut-layout {
+    display: grid;
+    grid-template-columns: 152px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    flex: 1;
+  }
+  @media (max-width: 560px) {
+    .donut-layout { grid-template-columns: 1fr; justify-items: center; }
+  }
+  .agent-mini-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+  }
+  .agent-mini-row {
+    display: grid;
+    grid-template-columns: 94px minmax(0, 1fr) 98px;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 7px;
+    transition: background 0.12s;
+  }
+  .agent-mini-row > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agent-mini-row.clickable { cursor: pointer; }
+  .agent-mini-row.clickable:hover { background: var(--bg-hover); }
+
+  /* Interactive Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 10px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 5px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .legend-item:hover { background: var(--bg-hover); color: var(--text); }
+
+  /* Hero Nimrod ROI Card */
+  .roi-hero {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 780px) { .roi-hero { grid-template-columns: 1fr; } }
+  .roi-kpi {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .roi-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    border-top: 1px solid var(--border-soft);
+    padding-top: 16px;
+  }
+  @media (max-width: 980px) { .roi-cols { grid-template-columns: 1fr; } }
+  .roi-col {
+    min-width: 0;
+  }
+  .sub-h {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin: 0 0 10px;
+  }
+
+  /* Coverage Notice */
+  .notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--warn) 7%, var(--bg-card));
+    border: 1px solid color-mix(in srgb, var(--warn) 28%, var(--border));
+    font-size: 12.5px;
+    color: var(--text-sec);
+  }
+  .notice-icon { color: var(--warn); flex-shrink: 0; margin-top: 1px; }
+  .notice-items { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .notice code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  /* Progress bar */
+  .prog-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--good));
+  }
+
+  /* Explorer controls & pager */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .toolbar input[type="search"] { flex: 1; min-width: 220px; }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Tooltip */
+  #tooltip {
+    position: fixed;
+    z-index: 150;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg-elev) 96%, transparent);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 12px;
+    box-shadow: var(--shadow-lg);
+    color: var(--text);
+    min-width: 170px;
+    max-width: 280px;
+    display: none;
+  }
+  #tooltip .tt-title { font-weight: 700; font-size: 12px; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft); }
+  #tooltip .tt-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--text-muted); margin-top: 3px; }
+  #tooltip .tt-row strong { color: var(--text); font-weight: 600; }
+  #tooltip .tt-hint { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--border-soft); font-size: 11px; color: var(--accent-hi); }
+
+  /* Session Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(4, 6, 12, 0.62);
+    backdrop-filter: blur(3px);
+    display: none;
+    justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    width: min(780px, 96vw);
+    height: 100%;
+    background: var(--bg-elev);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    animation: slideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes slideIn { from { transform: translateX(28px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+  .drawer-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .dr-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dr-stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+  .summary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    white-space: pre-wrap;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text-sec);
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text); }
+  .chip.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent-hi); font-weight: 600; }
+
+  /* Vertical timeline in drawer */
+  .ev-timeline {
+    position: relative;
+    padding-left: 18px;
+  }
+  .ev-timeline::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+  .ev-item {
+    position: relative;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .ev-item::before {
+    content: "";
+    position: absolute;
+    left: -17px;
+    top: 12px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ev-color, var(--border-strong));
+    border: 2px solid var(--bg-elev);
+  }
+  .ev-item.kind-prompt { --ev-color: #818cf8; }
+  .ev-item.kind-error { --ev-color: #f43f5e; border-color: color-mix(in srgb, var(--bad) 35%, var(--border)); background: color-mix(in srgb, var(--bad) 6%, var(--bg-card)); }
+  .ev-item.kind-command { --ev-color: #38bdf8; }
+  .ev-item.kind-file_edit, .ev-item.kind-file_write { --ev-color: #10b981; }
+  .ev-item.kind-tool { --ev-color: #f59e0b; }
+  .ev-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--text-muted); font-size: 11px; margin-bottom: 4px; }
+  .ev-text { white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-sec); max-height: 130px; overflow-y: auto; line-height: 1.45; }
+
+  .empty { padding: 32px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="loading-bar" id="loadingBar"></div>
+<div id="tooltip"></div>
+
+<div class="shell-header">
+  <div class="container">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div class="brand-title">
+          <h1>Nimrod Analytics</h1>
+          <span id="modePill" class="pill live"><span class="pulse-dot"></span>Live</span>
+          <span class="brand-meta mono" id="dbSummary">carregando…</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnRefresh" title="Recarregar do SQLite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          Atualizar
+        </button>
+        <button id="btnTheme" title="Alternar tema">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span id="themeLabel">Claro</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="filterbar">
+    <div class="container">
+      <div class="filterbar-row">
+        <div class="seg accent-seg" id="periodSeg">
+          <button data-days="7">7d</button>
+          <button data-days="30">30d</button>
+          <button data-days="90">90d</button>
+          <button data-days="all" class="active">Tudo</button>
+        </div>
+        <span class="v-div"></span>
+        <select id="fAgent" title="Filtrar por agente"><option value="all">Agente: Todos</option></select>
+        <select id="fProject" title="Filtrar por projeto"><option value="all">Projeto: Todos</option></select>
+        <select id="fModel" title="Filtrar por modelo"><option value="all">Modelo: Todos</option></select>
+        <span class="v-div"></span>
+        <label class="switch-wrap" title="Ocultar diretórios genéricos como ~ e /tmp">
+          <input type="checkbox" id="fExcludeContainers">
+          <span class="switch-track"></span>
+          Ocultar pastas genéricas
+        </label>
+        <button id="btnReset" class="ghost" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          Limpar filtros
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabs-strip">
+    <div class="container">
+      <div class="tabs-row" id="tabBar">
+        <button class="tab-btn active" data-tab="overview">Visão Geral</button>
+        <button class="tab-btn" data-tab="agents">Agentes &amp; Modelos <span class="tab-count" id="tcModels">—</span></button>
+        <button class="tab-btn" data-tab="projects">Projetos &amp; Código <span class="tab-count" id="tcProjects">—</span></button>
+        <button class="tab-btn" data-tab="tools">Ferramentas &amp; Nimrod</button>
+        <button class="tab-btn" data-tab="cost">Tokens, Custo &amp; Erros <span class="tab-count" id="tcErrors">—</span></button>
+        <button class="tab-btn" data-tab="explorer">Explorador &amp; Banco <span class="tab-count" id="tcSessions">—</span></button>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<main class="container">
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="grid grid-kpi" id="kpiGrid"></div>
+
+    <div class="stat-strip section" id="insightRibbon"></div>
+
+    <div class="grid grid-heat-pair section">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Calendário de Atividade</h2>
+            <p class="card-sub">Intensidade diária. Clique em um dia para abrir as sessões.</p>
+          </div>
+          <div class="seg" id="heatMetricSeg">
+            <button data-m="active_min" class="active">Tempo</button>
+            <button data-m="sessions">Sessões</button>
+            <button data-m="tools">Tools</button>
+            <button data-m="prompts">Prompts</button>
+          </div>
+        </div>
+        <div class="svg-wrap" id="heatmapWrap" style="margin:auto 0"></div>
+        <div class="card-foot">
+          <span id="heatSpanInfo"></span>
+          <span class="heat-scale">Menos
+            <span class="heat-swatch" style="background:var(--heat-0)"></span>
+            <span class="heat-swatch" style="background:var(--heat-1)"></span>
+            <span class="heat-swatch" style="background:var(--heat-2)"></span>
+            <span class="heat-swatch" style="background:var(--heat-3)"></span>
+            <span class="heat-swatch" style="background:var(--heat-4)"></span>
+            Mais
+          </span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Ritmo · Hora × Dia da Semana</h2>
+            <p class="card-sub">Distribuição no fuso local por timestamp dos eventos.</p>
+          </div>
+          <span class="pill accent" id="clockPeakPill"></span>
+        </div>
+        <div id="clockMatrix" style="margin:auto 0"></div>
+        <div class="card-foot">
+          <span>Horário local (00h–23h)</span>
+          <span class="heat-scale">Baixo
+            <span class="heat-swatch" style="background:var(--heat-0)"></span>
+            <span class="heat-swatch" style="background:var(--heat-1)"></span>
+            <span class="heat-swatch" style="background:var(--heat-2)"></span>
+            <span class="heat-swatch" style="background:var(--heat-3)"></span>
+            <span class="heat-swatch" style="background:var(--heat-4)"></span>
+            Pico
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-main-side section">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Evolução Temporal por Agente <span id="tlGranPill" class="pill"></span></h2>
+            <p class="card-sub">Volume empilhado no período selecionado.</p>
+          </div>
+          <div class="seg" id="tlMetricSeg">
+            <button data-m="sessions" class="active">Sessões</button>
+            <button data-m="active_min">Tempo</button>
+            <button data-m="prompts">Prompts</button>
+            <button data-m="tools">Tools</button>
+            <button data-m="tokens">Tokens</button>
+            <button data-m="cost">Custo</button>
+            <button data-m="errors">Erros</button>
+          </div>
+        </div>
+        <div class="svg-wrap" id="timelineWrap"></div>
+        <div class="legend" id="timelineLegend"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Distribuição por Agente</h2>
+            <p class="card-sub">Clique em um agente para filtrar todo o dashboard.</p>
+          </div>
+        </div>
+        <div class="donut-layout" id="agentShareBox"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2 section">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Top Projetos · Tempo Ativo</h2>
+            <p class="card-sub">Clique em qualquer projeto para filtrar o recorte.</p>
+          </div>
+        </div>
+        <div class="metric-list" id="ovTopProjects"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Top Modelos · Sessões</h2>
+            <p class="card-sub">Clique em qualquer modelo para filtrar o recorte.</p>
+          </div>
+        </div>
+        <div class="metric-list" id="ovTopModels"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: AGENTS & MODELS -->
+  <section id="tab-agents" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Comparativo Completo por Agente</h2>
+          <p class="card-sub">Notas (agent='note') ficam separadas para manter médias de sessão precisas.</p>
+        </div>
+      </div>
+      <div class="table-shell"><div class="table-scroll auto" id="agentsTableWrap"></div></div>
+    </div>
+
+    <div class="grid grid-2 section">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Autonomia · Tools por Prompt</h2>
+            <p class="card-sub">Quantas ações o agente executa em média por turno seu.</p>
+          </div>
+        </div>
+        <div class="metric-list" id="autonomyAgentBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Código Produzido · Edições por Prompt</h2>
+            <p class="card-sub">Média de file_edit + file_write por prompt enviado.</p>
+          </div>
+        </div>
+        <div class="metric-list" id="editsAgentBars"></div>
+      </div>
+    </div>
+
+    <div class="card section">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Ranking de Modelos <span class="pill" id="modelsCountPill"></span></h2>
+          <p class="card-sub">Clique em qualquer modelo para aplicar filtro global.</p>
+        </div>
+        <input type="search" id="modelSearch" placeholder="Filtrar modelo…" style="width:240px">
+      </div>
+      <div class="table-shell"><div class="table-scroll tall" id="modelsTableWrap"></div></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PROJECTS & CODE -->
+  <section id="tab-projects" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Troca de Contexto &amp; Paralelismo Diário</h2>
+          <p class="card-sub">Barras = projetos distintos tocados no dia · Linha âmbar = pico de sessões simultâneas (5 min).</p>
+        </div>
+        <div class="top-actions">
+          <span class="pill accent" id="csAvgPill"></span>
+          <span class="pill warn" id="csParPill"></span>
+        </div>
+      </div>
+      <div class="svg-wrap" id="contextSwitchWrap"></div>
+    </div>
+
+    <div class="card section">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Todos os Projetos <span class="pill" id="projectsCountPill"></span></h2>
+          <p class="card-sub">Ordenados por tempo ativo estimado. Clique em uma linha para filtrar.</p>
+        </div>
+        <input type="search" id="projectSearch" placeholder="Filtrar projeto…" style="width:240px">
+      </div>
+      <div class="table-shell"><div class="table-scroll tall" id="projectsTableWrap"></div></div>
+    </div>
+
+    <div class="grid grid-main-side section">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Hotspots de Arquivos (Churn)</h2>
+            <p class="card-sub">Arquivos com maior frequência de edição, escrita e leitura.</p>
+          </div>
+        </div>
+        <div class="table-shell fill"><div class="table-scroll fill" id="hotspotsTableWrap"></div></div>
+      </div>
+
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Extensões &amp; Linguagens</h2>
+              <p class="card-sub">Verde = modificações (edit+write) · Azul = leituras.</p>
+            </div>
+          </div>
+          <div class="metric-list" id="extensionsBars"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Git Branches</h2>
+              <p class="card-sub" id="branchCovNote"></p>
+            </div>
+          </div>
+          <div class="metric-list" id="branchesBars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TOOLS, COMMANDS & NIMROD -->
+  <section id="tab-tools" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">ROI do Nimrod — Memória &amp; Recall</h2>
+          <p class="card-sub">Consultas reais dos agentes ao MCP do Nimrod combinadas com notas explícitas salvas.</p>
+        </div>
+      </div>
+      <div class="roi-hero" id="roiHero"></div>
+      <div class="roi-cols">
+        <div class="roi-col">
+          <h3 class="sub-h">Chamadas por Tool Nimrod</h3>
+          <div class="metric-list" id="nimrodByTool"></div>
+        </div>
+        <div class="roi-col">
+          <h3 class="sub-h">Recall por Agente</h3>
+          <div class="metric-list" id="nimrodByAgent"></div>
+          <h3 class="sub-h" style="margin-top:16px">Top Projetos com Recall</h3>
+          <div class="metric-list" id="nimrodByProject"></div>
+        </div>
+        <div class="roi-col">
+          <h3 class="sub-h">Projetos com Mais Notas Salvas</h3>
+          <div class="metric-list" id="notesByProject"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2 section">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Top Comandos de Shell</h2>
+            <p class="card-sub">Normalizados (remove prefixos cd/env/sudo e agrupa subcomandos).</p>
+          </div>
+        </div>
+        <div class="metric-list scrollable" id="commandsBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Servidores MCP mais Usados</h2>
+            <p class="card-sub">Volume de chamadas e taxa de erro por servidor MCP.</p>
+          </div>
+        </div>
+        <div class="metric-list" id="mcpBars" style="margin-bottom:14px"></div>
+        <div class="table-shell"><div class="table-scroll" id="mcpTableWrap"></div></div>
+      </div>
+    </div>
+
+    <div class="card section">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Ranking de Ferramentas (events.meta.tool) <span class="pill" id="toolsCountPill"></span></h2>
+          <p class="card-sub">Todas as ferramentas nativas e MCP com taxa real de falha.</p>
+        </div>
+      </div>
+      <div class="table-shell"><div class="table-scroll tall" id="toolsTableWrap"></div></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: TOKENS, COST & ERRORS -->
+  <section id="tab-cost" class="tab-panel">
+    <div class="notice" id="coverageBanner"></div>
+
+    <div class="grid grid-main-side section">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Tokens &amp; Custo ao Longo do Tempo</h2>
+            <p class="card-sub">Tokens de entrada incluem cache reads reportados pelos agentes.</p>
+          </div>
+          <div class="seg" id="costMetricSeg">
+            <button data-m="tokens" class="active">Tokens</button>
+            <button data-m="cost">Custo (USD)</button>
+          </div>
+        </div>
+        <div class="svg-wrap" id="costTimelineWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Evolução de Erros por Dia</h2>
+            <p class="card-sub">Picos de atrito registrados em events (kind='error').</p>
+          </div>
+          <span class="pill bad" id="errorsTotalPill"></span>
+        </div>
+        <div class="svg-wrap" id="errorsTimelineWrap"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2 section">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Top Modelos · Custo &amp; Tokens</h2>
+            <p class="card-sub">Ordenados por custo reportado e volume total.</p>
+          </div>
+        </div>
+        <div class="table-shell"><div class="table-scroll" id="costByModelWrap"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Top Projetos · Custo &amp; Tokens</h2>
+            <p class="card-sub">Clique em um projeto para filtrar o dashboard.</p>
+          </div>
+        </div>
+        <div class="table-shell"><div class="table-scroll" id="costByProjectWrap"></div></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2 section">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Atrito · Erros por Ferramenta</h2>
+            <p class="card-sub">Taxa de falha calculada sobre chamadas + erros da ferramenta.</p>
+          </div>
+        </div>
+        <div class="table-shell"><div class="table-scroll" id="errorsByToolWrap"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Sessões com Mais Erros</h2>
+            <p class="card-sub">Clique em qualquer sessão para abrir o timeline e investigar.</p>
+          </div>
+        </div>
+        <div class="table-shell"><div class="table-scroll" id="errorsTopSessionsWrap"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: EXPLORER & DB HEALTH -->
+  <section id="tab-explorer" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Explorador de Sessões</h2>
+          <p class="card-sub">Busque e clique em qualquer linha para abrir resumo, arquivos tocados e eventos.</p>
+        </div>
+        <span id="dateFilterChip" class="pill accent" style="display:none; cursor:pointer" title="Clique para remover filtro de dia"></span>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="expQuery" placeholder="Buscar por título, projeto, modelo ou branch…">
+        <select id="expSort">
+          <option value="started_at">Ordenar: Mais recentes</option>
+          <option value="duration">Maior duração</option>
+          <option value="prompts">Mais prompts</option>
+          <option value="tools">Mais tools</option>
+          <option value="tokens">Mais tokens</option>
+          <option value="cost">Maior custo</option>
+        </select>
+        <label class="switch-wrap">
+          <input type="checkbox" id="expIncludeNotes">
+          <span class="switch-track"></span>
+          Incluir notas
+        </label>
+      </div>
+      <div class="table-shell"><div class="table-scroll tall" id="explorerTableWrap"></div></div>
+      <div class="pager" id="explorerPager"></div>
+    </div>
+
+    <div class="card section">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Destaques do Recorte</h2>
+          <p class="card-sub">Sessões fora da curva — clique em qualquer linha para inspecionar.</p>
+        </div>
+        <div class="seg" id="hlSeg">
+          <button data-k="longest_active" class="active">Mais Longas (Ativo)</button>
+          <button data-k="most_autonomous">Mais Autônomas</button>
+          <button data-k="heaviest_tokens">Mais Tokens</button>
+        </div>
+      </div>
+      <div class="table-shell"><div class="table-scroll" id="highlightsTableWrap"></div></div>
+    </div>
+
+    <div class="grid grid-2 section" style="align-items:start">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Saúde do Banco SQLite</h2>
+            <p class="card-sub mono" id="healthPath"></p>
+          </div>
+        </div>
+        <div id="healthBox"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Fontes &amp; Eventos Indexados</h2>
+            <p class="card-sub">Última sincronização por agente e distribuição de eventos.</p>
+          </div>
+        </div>
+        <div id="sourcesBox"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SESSION DETAIL DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop">
+  <aside class="drawer" role="dialog" aria-label="Detalhes da sessão">
+    <div class="drawer-head">
+      <div style="min-width:0">
+        <div id="drBadges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+        <h2 id="drTitle" style="margin:0;font-size:15.5px;line-height:1.35;word-break:break-word"></h2>
+        <div id="drMeta" class="muted" style="font-size:12px;margin-top:5px"></div>
+      </div>
+      <button id="btnCloseDrawer" class="ghost" aria-label="Fechar" style="width:32px;padding:0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const SNAPSHOT = /*__NIMROD_SNAPSHOT__*/null;
+  const INITIAL = /*__NIMROD_INITIAL__*/null;
+  const IS_STATIC = SNAPSHOT !== null;
+
+  const AGENT_COLORS = {
+    pi: '#818cf8',
+    claude: '#f59e0b',
+    codex: '#10b981',
+    opencode: '#38bdf8',
+    note: '#a78bfa',
+  };
+  const FALLBACK_COLORS = ['#fb7185', '#34d399', '#fbbf24', '#60a5fa', '#a78bfa', '#2dd4bf'];
+  const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+  const ICONS = {
+    layers: '<svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    clock: '<svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    msg: '<svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    cpu: '<svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3"/></svg>',
+    file: '<svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    zap: '<svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    dollar: '<svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+    bookmark: '<svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    info: '<svg class="notice-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+
+  const state = {
+    tab: 'overview',
+    days: (INITIAL && INITIAL.days) ? String(INITIAL.days) : 'all',
+    agent: (INITIAL && INITIAL.agent) ? INITIAL.agent : 'all',
+    project: (INITIAL && INITIAL.project) ? INITIAL.project : 'all',
+    model: (INITIAL && INITIAL.model) ? INITIAL.model : 'all',
+    exclude_containers: Boolean(INITIAL && INITIAL.exclude_containers),
+    heatMetric: 'active_min',
+    tlMetric: 'sessions',
+    costMetric: 'tokens',
+    hlKey: 'longest_active',
+    data: null,
+    expDate: null,
+    expQuery: '',
+    expSort: 'started_at',
+    expIncludeNotes: false,
+    expOffset: 0,
+    expLimit: 20,
+    expResult: null,
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+  function esc(s) {
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function agentColor(ag) {
+    if (AGENT_COLORS[ag]) return AGENT_COLORS[ag];
+    let h = 0;
+    for (let i = 0; i < ag.length; i++) h = (h * 31 + ag.charCodeAt(i)) >>> 0;
+    return FALLBACK_COLORS[h % FALLBACK_COLORS.length];
+  }
+  function fmtInt(n) { return (n === null || n === undefined) ? '0' : Number(n).toLocaleString('pt-BR'); }
+  function fmtCompact(n) {
+    if (n === null || n === undefined) return '0';
+    const v = Number(n);
+    if (Math.abs(v) >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+    if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+    if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(1) + 'k';
+    return String(Math.round(v));
+  }
+  function fmtDuration(ms) {
+    if (!ms || ms <= 0) return '0m';
+    const totalMin = Math.round(ms / 60000);
+    if (totalMin < 1) return Math.round(ms / 1000) + 's';
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    if (h >= 100) return `${fmtInt(h)}h`;
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m`;
+  }
+  function fmtMinutes(min) { return fmtDuration((min || 0) * 60000); }
+  function fmtCost(v) {
+    if (!v || v <= 0) return '$0';
+    if (v >= 1000) return '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    if (v >= 10) return '$' + Number(v).toFixed(2);
+    return '$' + Number(v).toFixed(3);
+  }
+  function fmtBytes(b) {
+    if (!b) return '0 B';
+    const u = ['B', 'KB', 'MB', 'GB'];
+    let i = 0, v = b;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return v.toFixed(i >= 2 ? 1 : 0) + ' ' + u[i];
+  }
+  function fmtDateTime(ms) { return ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; }
+  function fmtDate(ms) { return ms ? new Date(ms).toLocaleDateString('pt-BR') : '—'; }
+  function agentBadge(ag) {
+    return `<span class="agent-badge"><span class="dot" style="background:${agentColor(ag)}"></span>${esc(ag)}</span>`;
+  }
+
+  // Reusable two-layer aligned bar list
+  function renderMetricList(container, items, { empty = 'Sem dados neste recorte.', onClick = null } = {}) {
+    if (!items || !items.length) {
+      container.innerHTML = `<div class="empty">${esc(empty)}</div>`;
+      return;
+    }
+    const maxV = Math.max(...items.map(it => it.value || 0), 0.0001);
+    container.innerHTML = items.map((it, idx) => {
+      const pct = Math.min(100, Math.max(0, ((it.value || 0) / maxV) * 100));
+      const fillHtml = it.segments
+        ? it.segments.map(s => `<div class="metric-fill" style="width:${Math.min(100, (s.v / maxV) * 100)}%;background:${s.c};border-radius:0"></div>`).join('')
+        : `<div class="metric-fill" style="width:${pct}%;background:${it.color || 'var(--accent)'}"></div>`;
+      return `
+        <div class="metric-row ${onClick && !IS_STATIC ? 'clickable' : ''}" data-idx="${idx}">
+          <div class="metric-row-head">
+            <div class="metric-name trunc" title="${esc(it.title || it.label)}">${it.labelHtml || esc(it.label)}</div>
+            <div class="metric-val num">${it.rightHtml}</div>
+          </div>
+          <div class="metric-track">${fillHtml}</div>
+        </div>
+      `;
+    }).join('');
+    if (onClick && !IS_STATIC) {
+      container.querySelectorAll('.metric-row.clickable').forEach(el => {
+        el.addEventListener('click', () => onClick(items[Number(el.dataset.idx)]));
+      });
+    }
+  }
+
+  // Tooltip
+  const tt = $('#tooltip');
+  function showTip(ev, html) {
+    tt.innerHTML = html;
+    tt.style.display = 'block';
+    const pad = 14;
+    let x = ev.clientX + pad, y = ev.clientY + pad;
+    const r = tt.getBoundingClientRect();
+    if (x + r.width > window.innerWidth - 10) x = ev.clientX - r.width - pad;
+    if (y + r.height > window.innerHeight - 10) y = ev.clientY - r.height - pad;
+    tt.style.left = Math.max(8, x) + 'px';
+    tt.style.top = Math.max(8, y) + 'px';
+  }
+  function hideTip() { tt.style.display = 'none'; }
+
+  // Theme
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('nimrod_theme', t);
+    $('#themeLabel').textContent = t === 'dark' ? 'Claro' : 'Escuro';
+    $('#themeIcon').innerHTML = t === 'dark'
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  }
+  $('#btnTheme').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  function setLoading(on) {
+    const bar = $('#loadingBar');
+    if (on) { bar.style.opacity = '1'; bar.style.width = '72%'; }
+    else { bar.style.width = '100%'; setTimeout(() => { bar.style.opacity = '0'; bar.style.width = '0'; }, 180); }
+  }
+
+  // API
+  function buildFilterParams() {
+    const p = new URLSearchParams();
+    if (state.days && state.days !== 'all') p.set('days', state.days);
+    if (state.agent && state.agent !== 'all') p.set('agent', state.agent);
+    if (state.project && state.project !== 'all') p.set('project', state.project);
+    if (state.model && state.model !== 'all') p.set('model', state.model);
+    if (state.exclude_containers) p.set('exclude_containers', '1');
+    return p;
+  }
+
+  async function loadDashboard() {
+    if (IS_STATIC) {
+      state.data = SNAPSHOT;
+      populateFilterOptions();
+      renderAll();
+      return;
+    }
+    setLoading(true);
+    try {
+      const qs = buildFilterParams().toString();
+      const res = await fetch('/api/dashboard' + (qs ? '?' + qs : ''));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      state.data = await res.json();
+      populateFilterOptions();
+      renderAll();
+      if (state.tab === 'explorer') loadExplorer();
+    } catch (err) {
+      $('#dbSummary').textContent = 'Erro: ' + err.message;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadExplorer() {
+    if (IS_STATIC) {
+      const rec = (state.data && state.data.highlights && state.data.highlights.recent) || [];
+      const q = (state.expQuery || '').toLowerCase();
+      const filtered = rec.filter(s => !q ||
+        (s.title || '').toLowerCase().includes(q) ||
+        (s.project_name || '').toLowerCase().includes(q) ||
+        (s.model || '').toLowerCase().includes(q));
+      state.expResult = { total: filtered.length, offset: 0, limit: filtered.length, sessions: filtered };
+      renderExplorer();
+      return;
+    }
+    const p = buildFilterParams();
+    if (state.expDate) p.set('date', state.expDate);
+    if (state.expQuery) p.set('q', state.expQuery);
+    p.set('sort', state.expSort);
+    if (state.expIncludeNotes) p.set('include_notes', '1');
+    p.set('limit', String(state.expLimit));
+    p.set('offset', String(state.expOffset));
+    const res = await fetch('/api/sessions?' + p.toString());
+    if (!res.ok) return;
+    state.expResult = await res.json();
+    renderExplorer();
+  }
+
+  function populateFilterOptions() {
+    const opts = state.data.meta.filter_options;
+    const fA = $('#fAgent'), fP = $('#fProject'), fM = $('#fModel');
+    fA.innerHTML = '<option value="all">Agente: Todos</option>' +
+      opts.agents.map(a => `<option value="${esc(a)}">Agente: ${esc(a)}</option>`).join('');
+    fA.value = state.agent;
+
+    fP.innerHTML = `<option value="all">Projeto: Todos (${opts.projects.length})</option>` +
+      opts.projects.map(p => `<option value="${esc(p.path)}">${esc(p.name)}${p.is_container ? ' [dir]' : ''} (${p.sessions})</option>`).join('');
+    fP.value = state.project;
+
+    fM.innerHTML = `<option value="all">Modelo: Todos (${opts.models.length})</option>` +
+      opts.models.map(m => `<option value="${esc(m.model)}">${esc(m.model)} (${m.sessions})</option>`).join('');
+    fM.value = state.model;
+
+    $('#fExcludeContainers').checked = state.exclude_containers;
+    $$('#periodSeg button').forEach(b => b.classList.toggle('active', b.dataset.days === state.days));
+
+    const hasFilter = state.days !== 'all' || state.agent !== 'all' || state.project !== 'all' ||
+      state.model !== 'all' || state.exclude_containers;
+    $('#btnReset').style.display = (!IS_STATIC && hasFilter) ? 'inline-flex' : 'none';
+
+    if (IS_STATIC) {
+      $('#modePill').className = 'pill static';
+      $('#modePill').innerHTML = '<span class="pulse-dot"></span>Snapshot estático';
+      $('#btnRefresh').style.display = 'none';
+      $$('.filterbar select, .filterbar input, #periodSeg button').forEach(el => { el.disabled = true; });
+    }
+  }
+
+  function applyQuickFilter(patch) {
+    if (IS_STATIC) return;
+    Object.assign(state, patch);
+    state.expOffset = 0;
+    loadDashboard();
+  }
+
+  // ---------- Render All ----------
+  function renderAll() {
+    const d = state.data;
+    if (!d) return;
+    const h = d.meta.health;
+    const k = d.kpis;
+    $('#dbSummary').textContent = `${fmtInt(h.total_sessions)} sessões · ${fmtInt(h.total_events)} eventos · ${fmtBytes(h.db_size_bytes)} · ${d.meta.compute_ms}ms`;
+
+    $('#tcModels').textContent = fmtInt(k.distinct_models);
+    $('#tcProjects').textContent = fmtInt(k.distinct_projects);
+    $('#tcErrors').textContent = fmtCompact(k.errors);
+    $('#tcSessions').textContent = fmtInt(k.sessions);
+
+    renderOverview(d);
+    renderAgentsTab(d);
+    renderProjectsTab(d);
+    renderToolsTab(d);
+    renderCostTab(d);
+    renderHighlights(d);
+    renderHealth(d);
+  }
+
+  // ---------- TAB 1: OVERVIEW ----------
+  function renderOverview(d) {
+    const k = d.kpis;
+    const cov = k.coverage;
+    const costSub = cov.cost_agents.length
+      ? `${cov.cost_agents.join(' + ')} · ${cov.cost_session_pct}% sessões (eq. API)`
+      : 'nenhum agente reportou custo';
+
+    $('#kpiGrid').innerHTML = [
+      { label: 'Sessões de Agentes', value: fmtInt(k.sessions), sub: `${fmtInt(k.distinct_projects)} projetos · ${fmtInt(k.distinct_models)} modelos`, icon: ICONS.layers, accent: '#6366f1' },
+      { label: 'Tempo Ativo Estimado', value: fmtDuration(k.active_ms), sub: `relógio ${fmtDuration(k.wall_ms)} · corte ociosidade 10m`, icon: ICONS.clock, accent: '#38bdf8' },
+      { label: 'Prompts Enviados', value: fmtInt(k.prompts), sub: k.sessions ? `média de ${(k.prompts / k.sessions).toFixed(1)} prompts/sessão` : 'sem sessões', icon: ICONS.msg, accent: '#818cf8' },
+      { label: 'Tool Calls · Autonomia', value: fmtCompact(k.tools), sub: `${k.autonomy_tools_per_prompt} tools/prompt · ${fmtCompact(k.commands)} comandos`, icon: ICONS.cpu, accent: '#10b981' },
+      { label: 'Arquivos Modificados', value: fmtInt(k.distinct_files), sub: `${fmtInt(k.file_edits)} edits · ${fmtInt(k.file_writes)} writes · R/W ${k.rw_ratio ?? '—'}`, icon: ICONS.file, accent: '#2dd4bf' },
+      { label: 'Tokens Processados', value: fmtCompact(k.tokens_input + k.tokens_output), sub: `in ${fmtCompact(k.tokens_input)} · out ${fmtCompact(k.tokens_output)} (${k.tokens_io_ratio ? k.tokens_io_ratio + '×' : '—'})`, icon: ICONS.zap, accent: '#0ea5e9' },
+      { label: 'Custo Reportado', value: fmtCost(k.cost_reported), sub: costSub, icon: ICONS.dollar, accent: '#f59e0b' },
+      { label: 'Notas & Recall Nimrod', value: fmtInt(k.notes), sub: `${fmtInt(d.nimrod_roi.total_calls)} chamadas MCP ao Nimrod`, icon: ICONS.bookmark, accent: '#a78bfa' },
+    ].map(c => `
+      <div class="kpi" style="--kpi-accent:${c.accent}">
+        <div class="kpi-top"><span class="kpi-label">${c.label}</span>${c.icon}</div>
+        <div class="kpi-value num">${c.value}</div>
+        <div class="kpi-sub" title="${esc(c.sub)}">${esc(c.sub)}</div>
+      </div>
+    `).join('');
+
+    $('#insightRibbon').innerHTML = [
+      { label: 'Dias Ativos', val: fmtInt(k.active_days), extra: 'com registro' },
+      { label: 'Streak Atual', val: `${k.current_streak_days}d`, extra: `recorde ${k.longest_streak_days}d` },
+      { label: 'Pico Paralelo (5 min)', val: `${k.max_parallel_sessions}×`, extra: 'sessões simultâneas' },
+      { label: 'Troca de Contexto', val: String(k.avg_projects_per_day), extra: 'projetos / dia ativo' },
+      { label: 'Taxa de Erro', val: `${k.error_rate_pct}%`, extra: `${fmtInt(k.errors)} erros`, color: k.error_rate_pct > 5 ? 'var(--bad)' : '' },
+    ].map(c => `
+      <div class="stat-cell">
+        <span class="stat-cell-label">${c.label}</span>
+        <span class="stat-cell-val num" ${c.color ? `style="color:${c.color}"` : ''}>${c.val}<small>${c.extra}</small></span>
+      </div>
+    `).join('');
+
+    renderHeatmap(d);
+    renderClockMatrix(d);
+    renderTimeline(d);
+    renderAgentDonut(d);
+
+    renderMetricList(
+      $('#ovTopProjects'),
+      d.projects.slice(0, 8).map(p => ({
+        label: p.project_name,
+        title: p.project_path,
+        labelHtml: `<strong>${esc(p.project_name)}</strong>${p.is_container ? '<span class="pill" style="height:18px;font-size:10px;padding:0 5px">dir</span>' : ''}`,
+        value: p.active_ms,
+        rightHtml: `<strong>${fmtDuration(p.active_ms)}</strong> · ${fmtInt(p.sessions)}s`,
+        color: 'var(--accent)',
+        path: p.project_path,
+      })),
+      { onClick: (it) => applyQuickFilter({ project: it.path }) }
+    );
+
+    renderMetricList(
+      $('#ovTopModels'),
+      d.models.slice(0, 8).map(m => ({
+        label: m.model,
+        labelHtml: `<span class="mono">${esc(m.model)}</span>`,
+        value: m.sessions,
+        rightHtml: `<strong>${fmtInt(m.sessions)}</strong> · ${fmtDuration(m.active_ms)}`,
+        color: agentColor(m.agents[0] || 'pi'),
+        model: m.model,
+      })),
+      { onClick: (it) => applyQuickFilter({ model: it.model }) }
+    );
+  }
+
+  function renderHeatmap(d) {
+    const wrap = $('#heatmapWrap');
+    const items = d.heatmap;
+    if (!items.length) {
+      wrap.innerHTML = '<div class="empty">Sem atividade registrada neste recorte.</div>';
+      $('#heatSpanInfo').textContent = '';
+      return;
+    }
+    const metric = state.heatMetric;
+    const byDate = new Map(items.map(it => [it.date, it]));
+    const firstData = new Date(items[0].date + 'T00:00:00');
+    const lastData = new Date(items[items.length - 1].date + 'T00:00:00');
+
+    // Pad backward to at least 26 weeks so the card always feels well-proportioned
+    const minStart = new Date(lastData);
+    minStart.setDate(minStart.getDate() - 25 * 7);
+    const start = new Date(Math.min(firstData.getTime(), minStart.getTime()));
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+
+    const end = new Date(lastData);
+    end.setDate(end.getDate() + (6 - ((end.getDay() + 6) % 7)));
+
+    const vals = items.map(it => it[metric] || 0).filter(v => v > 0).sort((a, b) => a - b);
+    const q = (p) => vals.length ? vals[Math.min(vals.length - 1, Math.floor(vals.length * p))] : 1;
+    const t1 = q(0.25), t2 = q(0.5), t3 = q(0.75);
+
+    const weeks = [];
+    let cur = new Date(start);
+    while (cur <= end) {
+      const wk = [];
+      for (let i = 0; i < 7; i++) {
+        const iso = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
+        wk.push({ date: iso, month: cur.getMonth(), data: byDate.get(iso) || null });
+        cur.setDate(cur.getDate() + 1);
+      }
+      weeks.push(wk);
+    }
+
+    const cell = 17, gap = 4, step = cell + gap;
+    const leftPad = 32, topPad = 20;
+    const width = leftPad + weeks.length * step + 4;
+    const height = topPad + 7 * step;
+
+    let svg = `<svg viewBox="0 0 ${width} ${height}" style="width:100%;max-width:${Math.max(width, 620)}px;height:auto">`;
+    [0, 2, 4, 6].forEach(r => {
+      svg += `<text x="0" y="${topPad + r * step + 12}" font-size="10.5">${WEEKDAYS[r]}</text>`;
+    });
+
+    let lastMonth = -1, lastLabelX = -100;
+    weeks.forEach((wk, wi) => {
+      const m = wk[0].month;
+      const x = leftPad + wi * step;
+      if (m !== lastMonth && x - lastLabelX >= 36) {
+        svg += `<text x="${x}" y="12" font-size="10.5">${MONTHS[m]}</text>`;
+        lastMonth = m;
+        lastLabelX = x;
+      }
+      wk.forEach((c, di) => {
+        const v = c.data ? (c.data[metric] || 0) : 0;
+        let fill = 'var(--heat-0)';
+        if (v > 0) {
+          if (v >= t3) fill = 'var(--heat-4)';
+          else if (v >= t2) fill = 'var(--heat-3)';
+          else if (v >= t1) fill = 'var(--heat-2)';
+          else fill = 'var(--heat-1)';
+        }
+        const y = topPad + di * step;
+        svg += `<rect class="heatmap-cell" data-date="${c.date}" x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${fill}"/>`;
+      });
+    });
+    svg += '</svg>';
+    wrap.innerHTML = svg;
+    $('#heatSpanInfo').textContent = `${items[0].date} → ${items[items.length - 1].date} (${items.length} dias ativos)`;
+
+    wrap.querySelectorAll('.heatmap-cell').forEach(el => {
+      const iso = el.dataset.date;
+      const info = byDate.get(iso);
+      el.addEventListener('mousemove', (ev) => {
+        if (!info) {
+          showTip(ev, `<div class="tt-title">${iso}</div><div class="muted">Sem atividade</div>`);
+        } else {
+          showTip(ev, `
+            <div class="tt-title">${iso}</div>
+            <div class="tt-row"><span>Tempo ativo</span><strong class="num">${fmtMinutes(info.active_min)}</strong></div>
+            <div class="tt-row"><span>Sessões</span><strong class="num">${fmtInt(info.sessions)}</strong></div>
+            <div class="tt-row"><span>Prompts / Tools</span><strong class="num">${fmtInt(info.prompts)} / ${fmtInt(info.tools)}</strong></div>
+            <div class="tt-row"><span>Projetos · Paralelo</span><strong class="num">${info.projects} · ${info.max_parallel}×</strong></div>
+            ${!IS_STATIC ? '<div class="tt-hint">Clique para ver sessões deste dia →</div>' : ''}
+          `);
+        }
+      });
+      el.addEventListener('mouseleave', hideTip);
+      el.addEventListener('click', () => {
+        if (IS_STATIC || !info) return;
+        state.expDate = iso;
+        state.expOffset = 0;
+        switchTab('explorer');
+      });
+    });
+  }
+
+  function renderClockMatrix(d) {
+    const cm = d.clock_matrix;
+    const grid = cm.grid;
+    const maxV = Math.max(cm.peak_events, 1);
+    $('#clockPeakPill').textContent = cm.peak_events
+      ? `Pico: ${WEEKDAYS[cm.peak_weekday]} ${String(cm.peak_hour).padStart(2, '0')}h`
+      : 'Sem dados';
+
+    let html = '<div class="clock-grid"><div></div>';
+    for (let h = 0; h < 24; h++) {
+      html += `<div class="clock-hr">${h % 3 === 0 ? String(h).padStart(2, '0') : ''}</div>`;
+    }
+    for (let wd = 0; wd < 7; wd++) {
+      html += `<div class="clock-lbl">${WEEKDAYS[wd]}</div>`;
+      for (let h = 0; h < 24; h++) {
+        const cell = grid[wd][h];
+        const r = cell.events / maxV;
+        let bg = 'var(--heat-0)';
+        if (r > 0) {
+          if (r >= 0.72) bg = 'var(--heat-4)';
+          else if (r >= 0.44) bg = 'var(--heat-3)';
+          else if (r >= 0.18) bg = 'var(--heat-2)';
+          else bg = 'var(--heat-1)';
+        }
+        html += `<div class="clock-cell" style="background:${bg}" data-wd="${wd}" data-hr="${h}"></div>`;
+      }
+    }
+    html += '</div>';
+    $('#clockMatrix').innerHTML = html;
+
+    $$('#clockMatrix .clock-cell').forEach(el => {
+      const wd = Number(el.dataset.wd), hr = Number(el.dataset.hr);
+      const cell = grid[wd][hr];
+      el.addEventListener('mousemove', (ev) => {
+        showTip(ev, `
+          <div class="tt-title">${WEEKDAYS[wd]} · ${String(hr).padStart(2, '0')}:00–${String(hr).padStart(2, '0')}:59</div>
+          <div class="tt-row"><span>Eventos</span><strong class="num">${fmtInt(cell.events)}</strong></div>
+          <div class="tt-row"><span>Sessões ativas</span><strong class="num">${fmtInt(cell.sessions)}</strong></div>
+        `);
+      });
+      el.addEventListener('mouseleave', hideTip);
+    });
+  }
+
+  function renderTimeline(d) {
+    const wrap = $('#timelineWrap');
+    const series = d.timeline.series;
+    const gran = d.timeline.granularity;
+    $('#tlGranPill').textContent = gran === 'week' ? 'semanal' : 'diário';
+    if (!series.length) {
+      wrap.innerHTML = '<div class="empty">Sem dados para exibir a linha do tempo.</div>';
+      $('#timelineLegend').innerHTML = '';
+      return;
+    }
+
+    const metric = state.tlMetric;
+    const agents = d.agents.map(a => a.agent);
+    const valOf = (pt, ag) => (pt.by_agent[ag] && pt.by_agent[ag][metric]) || 0;
+    const totalOf = (pt) => agents.reduce((s, ag) => s + valOf(pt, ag), 0);
+    const maxV = Math.max(...series.map(totalOf), 1);
+
+    const W = 820, H = 228, padL = 52, padR = 12, padT = 14, padB = 30;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const step = plotW / series.length;
+    const barW = Math.max(3, Math.min(22, step * 0.72));
+
+    const fmtY = (v) => metric === 'cost' ? fmtCost(v) : metric === 'active_min' ? fmtMinutes(v) : fmtCompact(v);
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (plotH * i) / 4;
+      const v = maxV * (1 - i / 4);
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${i === 4 ? '' : '2 4'}" stroke-width="1"/>`;
+      svg += `<text class="svg-mono" x="${padL - 8}" y="${y + 3.5}" text-anchor="end" font-size="10">${fmtY(v)}</text>`;
+    }
+
+    const labelEvery = Math.max(1, Math.ceil(series.length / 8));
+    series.forEach((pt, idx) => {
+      const colX = padL + idx * step;
+      const x = colX + (step - barW) / 2;
+      svg += `<rect class="tl-hover" data-hidx="${idx}" x="${colX}" y="${padT}" width="${step}" height="${plotH}" fill="transparent"/>`;
+      let yBottom = padT + plotH;
+      agents.forEach(ag => {
+        const v = valOf(pt, ag);
+        if (v <= 0) return;
+        const h = (v / maxV) * plotH;
+        yBottom -= h;
+        svg += `<rect x="${x}" y="${yBottom}" width="${barW}" height="${Math.max(h, 1)}" fill="${agentColor(ag)}" rx="1.5"/>`;
+      });
+      svg += `<rect class="tl-col" data-idx="${idx}" x="${colX}" y="${padT}" width="${step}" height="${plotH}" fill="transparent" style="cursor:pointer"/>`;
+      if (idx % labelEvery === 0 || idx === series.length - 1) {
+        svg += `<text class="svg-mono" x="${colX + step / 2}" y="${H - 10}" text-anchor="middle" font-size="10">${pt.bucket.slice(5)}</text>`;
+      }
+    });
+    svg += '</svg>';
+    wrap.innerHTML = svg;
+
+    wrap.querySelectorAll('.tl-col').forEach(el => {
+      const idx = Number(el.dataset.idx);
+      const pt = series[idx];
+      const hRect = wrap.querySelector(`.tl-hover[data-hidx="${idx}"]`);
+      el.addEventListener('mousemove', (ev) => {
+        if (hRect) hRect.setAttribute('fill', 'var(--hover-col)');
+        const rows = agents
+          .map(ag => ({ ag, v: valOf(pt, ag) }))
+          .filter(x => x.v > 0)
+          .map(x => `<div class="tt-row"><span><span class="dot" style="background:${agentColor(x.ag)}"></span> ${esc(x.ag)}</span><strong class="num">${fmtY(x.v)}</strong></div>`)
+          .join('');
+        showTip(ev, `
+          <div class="tt-title">${gran === 'week' ? 'Semana ' : ''}${pt.bucket}</div>
+          <div class="tt-row"><span>Total</span><strong class="num">${fmtY(totalOf(pt))}</strong></div>
+          ${rows}
+          ${(!IS_STATIC && gran === 'day') ? '<div class="tt-hint">Clique para ver sessões deste dia →</div>' : ''}
+        `);
+      });
+      el.addEventListener('mouseleave', () => {
+        if (hRect) hRect.setAttribute('fill', 'transparent');
+        hideTip();
+      });
+      el.addEventListener('click', () => {
+        if (IS_STATIC || gran !== 'day') return;
+        state.expDate = pt.bucket;
+        state.expOffset = 0;
+        switchTab('explorer');
+      });
+    });
+
+    $('#timelineLegend').innerHTML = agents.map(ag => `
+      <span class="legend-item" data-ag="${esc(ag)}">
+        <span class="dot" style="background:${agentColor(ag)}"></span>${esc(ag)}
+      </span>
+    `).join('');
+    $$('#timelineLegend .legend-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const ag = el.dataset.ag;
+        applyQuickFilter({ agent: state.agent === ag ? 'all' : ag });
+      });
+    });
+  }
+
+  function renderAgentDonut(d) {
+    const box = $('#agentShareBox');
+    const ags = d.agents;
+    const total = ags.reduce((s, a) => s + a.sessions, 0);
+    if (!total) {
+      box.innerHTML = '<div class="empty" style="grid-column:1/-1">Sem sessões neste recorte.</div>';
+      return;
+    }
+
+    const r = 58, cx = 76, cy = 76, sw = 16;
+    const circ = 2 * Math.PI * r;
+    let offset = 0;
+    const segs = ags.map(a => {
+      const frac = a.sessions / total;
+      const len = Math.max(frac * circ - 2, 1);
+      const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${agentColor(a.agent)}" stroke-width="${sw}" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" data-ag="${esc(a.agent)}"/>`;
+      offset += frac * circ;
+      return seg;
+    }).join('');
+
+    const donutSvg = `
+      <svg width="152" height="152" viewBox="0 0 152 152">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bg)" stroke-width="${sw}"/>
+        ${segs}
+        <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="21" font-weight="700" fill="var(--text)" class="svg-mono">${fmtInt(total)}</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="var(--text-muted)">sessões</text>
+      </svg>
+    `;
+
+    const rows = ags.map(a => {
+      const pct = ((a.sessions / total) * 100).toFixed(1);
+      return `
+        <div class="agent-mini-row ${IS_STATIC ? '' : 'clickable'}" data-ag="${esc(a.agent)}">
+          <div>${agentBadge(a.agent)}</div>
+          <div class="muted num" style="font-size:11.5px">${fmtDuration(a.active_ms)} · ${a.tools_per_prompt} t/p</div>
+          <div class="num" style="text-align:right;font-size:12px"><strong>${fmtInt(a.sessions)}</strong> <span class="dim">${pct}%</span></div>
+        </div>
+      `;
+    }).join('');
+
+    box.innerHTML = `<div>${donutSvg}</div><div class="agent-mini-list">${rows}</div>`;
+    box.querySelectorAll('[data-ag]').forEach(el => {
+      el.addEventListener('click', () => {
+        const ag = el.dataset.ag;
+        applyQuickFilter({ agent: state.agent === ag ? 'all' : ag });
+      });
+    });
+  }
+
+  // ---------- TAB 2: AGENTS & MODELS ----------
+  function renderAgentsTab(d) {
+    const ags = d.agents;
+    $('#agentsTableWrap').innerHTML = ags.length ? `
+      <table>
+        <thead>
+          <tr>
+            <th>Agente</th><th class="r">Sessões</th><th class="r">Tempo Ativo</th><th class="r">Média/Sessão</th>
+            <th class="r">Prompts</th><th class="r">Tools</th><th class="r">Tools/Prompt</th><th class="r">Edits/Prompt</th>
+            <th class="r">Erros</th><th class="r">Tokens In / Out</th><th class="r">Custo</th><th class="r">Período</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${ags.map(a => `
+            <tr class="${IS_STATIC ? '' : 'clickable'}" data-ag="${esc(a.agent)}">
+              <td>${agentBadge(a.agent)}</td>
+              <td class="r num"><strong>${fmtInt(a.sessions)}</strong></td>
+              <td class="r num">${fmtDuration(a.active_ms)}</td>
+              <td class="r num">${fmtDuration(a.avg_active_ms)}</td>
+              <td class="r num">${fmtInt(a.prompts)}</td>
+              <td class="r num">${fmtCompact(a.tools)}</td>
+              <td class="r num"><strong>${a.tools_per_prompt}</strong></td>
+              <td class="r num">${a.edits_per_prompt}</td>
+              <td class="r num">${fmtInt(a.errors)} <span class="dim">(${a.error_rate_pct}%)</span></td>
+              <td class="r num">${fmtCompact(a.tokens_input)} / ${fmtCompact(a.tokens_output)}</td>
+              <td class="r num">${a.cost > 0 ? fmtCost(a.cost) : '<span class="dim">—</span>'}</td>
+              <td class="r muted" style="white-space:nowrap">${fmtDate(a.earliest)} → ${fmtDate(a.latest)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Sem dados de agentes.</div>';
+
+    $$('#agentsTableWrap tr.clickable').forEach(tr => {
+      tr.addEventListener('click', () => applyQuickFilter({ agent: tr.dataset.ag }));
+    });
+
+    renderMetricList($('#autonomyAgentBars'), ags.map(a => ({
+      label: a.agent,
+      labelHtml: agentBadge(a.agent),
+      value: a.tools_per_prompt,
+      rightHtml: `<strong>${a.tools_per_prompt}</strong> tools/prompt`,
+      color: agentColor(a.agent),
+    })));
+
+    renderMetricList($('#editsAgentBars'), ags.map(a => ({
+      label: a.agent,
+      labelHtml: agentBadge(a.agent),
+      value: a.edits_per_prompt,
+      rightHtml: `<strong>${a.edits_per_prompt}</strong> edits/prompt`,
+      color: agentColor(a.agent),
+    })));
+
+    renderModelsTable();
+  }
+
+  function renderModelsTable() {
+    const q = ($('#modelSearch').value || '').toLowerCase();
+    const list = (state.data.models || []).filter(m => !q || m.model.toLowerCase().includes(q));
+    $('#modelsCountPill').textContent = `${list.length} modelos`;
+    $('#modelsTableWrap').innerHTML = list.length ? `
+      <table>
+        <thead>
+          <tr>
+            <th>Modelo</th><th>Agentes</th><th class="r">Sessões</th><th class="r">Tempo Ativo</th>
+            <th class="r">Prompts</th><th class="r">Tools/Prompt</th><th class="r">Erros</th>
+            <th class="r">Tokens In</th><th class="r">Tokens Out</th><th class="r">Custo</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(m => `
+            <tr class="${IS_STATIC ? '' : 'clickable'}" data-model="${esc(m.model)}">
+              <td class="mono"><strong>${esc(m.model)}</strong></td>
+              <td>${m.agents.map(agentBadge).join(' ')}</td>
+              <td class="r num"><strong>${fmtInt(m.sessions)}</strong></td>
+              <td class="r num">${fmtDuration(m.active_ms)}</td>
+              <td class="r num">${fmtInt(m.prompts)}</td>
+              <td class="r num">${m.tools_per_prompt}</td>
+              <td class="r num">${fmtInt(m.errors)}</td>
+              <td class="r num">${fmtCompact(m.tokens_input)}</td>
+              <td class="r num">${fmtCompact(m.tokens_output)}</td>
+              <td class="r num">${m.cost > 0 ? fmtCost(m.cost) : '<span class="dim">—</span>'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Nenhum modelo encontrado.</div>';
+
+    $$('#modelsTableWrap tr.clickable').forEach(tr => {
+      tr.addEventListener('click', () => applyQuickFilter({ model: tr.dataset.model }));
+    });
+  }
+
+  // ---------- TAB 3: PROJECTS & CODE ----------
+  function renderProjectsTab(d) {
+    const cs = d.context_switching;
+    $('#csAvgPill').textContent = `Média: ${cs.avg_projects_per_day} projetos/dia`;
+    $('#csParPill').textContent = `Pico paralelo: ${cs.max_parallel_sessions}×`;
+
+    const wrap = $('#contextSwitchWrap');
+    const daily = cs.daily;
+    if (!daily.length) {
+      wrap.innerHTML = '<div class="empty">Sem dados diários.</div>';
+    } else {
+      const W = 1280, H = 195, padL = 38, padR = 14, padT = 14, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxY = Math.max(...daily.map(x => Math.max(x.projects, x.max_parallel)), 1);
+      const step = plotW / daily.length;
+      const bw = Math.max(3, Math.min(16, step * 0.65));
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (plotH * i) / 3;
+        const v = Math.round(maxY * (1 - i / 3));
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${i === 3 ? '' : '2 4'}"/>`;
+        svg += `<text class="svg-mono" x="${padL - 8}" y="${y + 3.5}" text-anchor="end" font-size="10">${v}</text>`;
+      }
+      const linePts = [];
+      const every = Math.max(1, Math.ceil(daily.length / 10));
+      daily.forEach((pt, idx) => {
+        const cx = padL + idx * step + step / 2;
+        const bh = (pt.projects / maxY) * plotH;
+        svg += `<rect x="${cx - bw / 2}" y="${padT + plotH - bh}" width="${bw}" height="${Math.max(bh, 1)}" fill="var(--accent)" opacity="0.58" rx="2"/>`;
+        const py = padT + plotH - (pt.max_parallel / maxY) * plotH;
+        linePts.push([cx, py]);
+        svg += `<rect class="cs-col" data-idx="${idx}" x="${padL + idx * step}" y="${padT}" width="${step}" height="${plotH}" fill="transparent"/>`;
+        if (idx % every === 0 || idx === daily.length - 1) {
+          svg += `<text class="svg-mono" x="${cx}" y="${H - 10}" text-anchor="middle" font-size="10">${pt.date.slice(5)}</text>`;
+        }
+      });
+      svg += `<polyline fill="none" stroke="var(--warn)" stroke-width="2" stroke-linejoin="round" points="${linePts.map(p => p.join(',')).join(' ')}"/>`;
+      if (linePts.length <= 45) {
+        linePts.forEach(([x, y]) => { svg += `<circle cx="${x}" cy="${y}" r="2.5" fill="var(--warn)"/>`; });
+      }
+      svg += '</svg>';
+      svg += '<div class="legend"><span><span class="dot" style="background:var(--accent)"></span> Projetos distintos/dia</span><span><span class="dot" style="background:var(--warn)"></span> Máx. sessões paralelas (5m)</span></div>';
+      wrap.innerHTML = svg;
+
+      wrap.querySelectorAll('.cs-col').forEach(el => {
+        const pt = daily[Number(el.dataset.idx)];
+        el.addEventListener('mousemove', (ev) => {
+          showTip(ev, `
+            <div class="tt-title">${pt.date}</div>
+            <div class="tt-row"><span>Projetos distintos</span><strong class="num">${pt.projects}</strong></div>
+            <div class="tt-row"><span>Sessões no dia</span><strong class="num">${pt.sessions}</strong></div>
+            <div class="tt-row"><span>Pico paralelo (5m)</span><strong class="num">${pt.max_parallel}×</strong></div>
+          `);
+        });
+        el.addEventListener('mouseleave', hideTip);
+      });
+    }
+
+    renderProjectsTable();
+
+    // Hotspots (2-line file + dir)
+    const hs = d.files.hotspots;
+    $('#hotspotsTableWrap').innerHTML = hs.length ? `
+      <table>
+        <thead>
+          <tr><th>Arquivo</th><th>Projeto</th><th class="r">Edits</th><th class="r">Writes</th><th class="r">Reads</th><th class="r">Sessões</th></tr>
+        </thead>
+        <tbody>
+          ${hs.map(f => {
+            const parts = f.path.split('/');
+            const fname = parts.pop() || f.path;
+            const dir = parts.join('/').replace(/^\/home\/[^/]+\/Projects\/[^/]+/, '…').replace(/^\/home\/[^/]+/, '~');
+            return `
+              <tr>
+                <td style="max-width:340px" title="${esc(f.path)}">
+                  <div class="file-cell-name trunc">${esc(fname)}</div>
+                  ${dir ? `<div class="file-cell-dir trunc">${esc(dir)}</div>` : ''}
+                </td>
+                <td class="muted">${esc(f.project_name)}</td>
+                <td class="r num"><strong>${fmtInt(f.edits)}</strong></td>
+                <td class="r num">${fmtInt(f.writes)}</td>
+                <td class="r num muted">${fmtInt(f.reads)}</td>
+                <td class="r num">${fmtInt(f.sessions)}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Nenhum evento de arquivo neste recorte.</div>';
+
+    renderMetricList($('#extensionsBars'), d.files.extensions.slice(0, 10).map(e => ({
+      label: e.ext,
+      labelHtml: `<span class="mono"><strong>${esc(e.ext)}</strong></span>`,
+      value: e.modifications + e.reads,
+      segments: [{ v: e.modifications, c: 'var(--good)' }, { v: e.reads, c: 'var(--info)' }],
+      rightHtml: `<strong>${fmtInt(e.modifications)}</strong>w · ${fmtInt(e.reads)}r`,
+    })));
+
+    $('#branchCovNote').textContent = d.files.branch_agents.length
+      ? `Registrado por: ${d.files.branch_agents.join(', ')}`
+      : 'Nenhuma branch registrada neste recorte.';
+    renderMetricList($('#branchesBars'), d.files.branches.slice(0, 8).map(b => ({
+      label: b.branch,
+      labelHtml: `<span class="mono">${esc(b.branch)}</span>`,
+      value: b.sessions,
+      rightHtml: `<strong>${fmtInt(b.sessions)}</strong> sessões`,
+      color: 'var(--warn)',
+    })), { empty: 'Sem branches registradas.' });
+  }
+
+  function renderProjectsTable() {
+    const q = ($('#projectSearch').value || '').toLowerCase();
+    const list = (state.data.projects || []).filter(p =>
+      !q || p.project_name.toLowerCase().includes(q) || p.project_path.toLowerCase().includes(q)
+    );
+    $('#projectsCountPill').textContent = `${list.length} projetos`;
+    $('#projectsTableWrap').innerHTML = list.length ? `
+      <table>
+        <thead>
+          <tr>
+            <th>Projeto</th><th>Agentes</th><th class="r">Sessões</th><th class="r">Notas</th>
+            <th class="r">Tempo Ativo</th><th class="r">Prompts</th><th class="r">Tools</th>
+            <th class="r">Edit+Write</th><th class="r">R/W</th><th class="r">Erros</th>
+            <th class="r">Tokens</th><th class="r">Custo</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(p => `
+            <tr class="${IS_STATIC ? '' : 'clickable'}" data-proj="${esc(p.project_path)}">
+              <td title="${esc(p.project_path)}">
+                <strong>${esc(p.project_name)}</strong>
+                ${p.is_container ? '<span class="pill" style="margin-left:5px;height:18px;font-size:10px;padding:0 5px">dir</span>' : ''}
+              </td>
+              <td>${p.agents.map(a => `<span class="dot" title="${esc(a)}" style="background:${agentColor(a)};margin-right:4px"></span>`).join('')}</td>
+              <td class="r num"><strong>${fmtInt(p.sessions)}</strong></td>
+              <td class="r num muted">${p.notes ? fmtInt(p.notes) : '—'}</td>
+              <td class="r num"><strong>${fmtDuration(p.active_ms)}</strong></td>
+              <td class="r num">${fmtInt(p.prompts)}</td>
+              <td class="r num">${fmtCompact(p.tools)}</td>
+              <td class="r num">${fmtInt(p.file_edits + p.file_writes)}</td>
+              <td class="r num muted">${p.rw_ratio !== null ? p.rw_ratio : '—'}</td>
+              <td class="r num">${p.errors ? fmtInt(p.errors) : '<span class="dim">0</span>'}</td>
+              <td class="r num">${fmtCompact(p.tokens_input + p.tokens_output)}</td>
+              <td class="r num">${p.cost > 0 ? fmtCost(p.cost) : '<span class="dim">—</span>'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Nenhum projeto encontrado.</div>';
+
+    $$('#projectsTableWrap tr.clickable').forEach(tr => {
+      tr.addEventListener('click', () => applyQuickFilter({ project: tr.dataset.proj }));
+    });
+  }
+
+  // ---------- TAB 4: TOOLS, COMMANDS & NIMROD ----------
+  function renderToolsTab(d) {
+    const nr = d.nimrod_roi;
+    $('#roiHero').innerHTML = [
+      { label: 'Chamadas MCP ao Nimrod', val: fmtInt(nr.total_calls), sub: `${nr.by_agent.length} agentes usando recall` },
+      { label: 'Notas Explícitas Salvas', val: fmtInt(nr.notes_total), sub: `em ${nr.notes_by_project.length} projetos` },
+      { label: 'Projetos Consultados', val: fmtInt(nr.by_project.length), sub: nr.by_tool[0] ? `top tool: ${nr.by_tool[0].tool}` : 'sem chamadas' },
+    ].map(c => `
+      <div class="roi-kpi">
+        <div class="kpi-label">${c.label}</div>
+        <div class="num" style="font-size:22px;font-weight:700;margin:4px 0 2px">${c.val}</div>
+        <div class="muted" style="font-size:11.5px">${esc(c.sub)}</div>
+      </div>
+    `).join('');
+
+    renderMetricList($('#nimrodByTool'), nr.by_tool.slice(0, 8).map(r => ({
+      label: r.tool, labelHtml: `<span class="mono">${esc(r.tool)}</span>`, value: r.calls, rightHtml: `<strong>${fmtInt(r.calls)}</strong>`, color: '#6366f1',
+    })), { empty: 'Sem chamadas Nimrod.' });
+
+    renderMetricList($('#nimrodByAgent'), nr.by_agent.map(r => ({
+      label: r.agent, labelHtml: agentBadge(r.agent), value: r.calls, rightHtml: `<strong>${fmtInt(r.calls)}</strong>`, color: agentColor(r.agent),
+    })), { empty: 'Sem chamadas.' });
+
+    renderMetricList($('#nimrodByProject'), nr.by_project.slice(0, 5).map(r => ({
+      label: r.project, value: r.calls, rightHtml: `<strong>${fmtInt(r.calls)}</strong>`, color: '#38bdf8',
+    })), { empty: 'Sem projetos.' });
+
+    renderMetricList($('#notesByProject'), nr.notes_by_project.slice(0, 8).map(r => ({
+      label: r.project, value: r.count, rightHtml: `<strong>${fmtInt(r.count)}</strong> notas`, color: '#a78bfa',
+    })), { empty: 'Sem notas.' });
+
+    renderMetricList($('#commandsBars'), d.commands.slice(0, 22).map(c => ({
+      label: c.command,
+      labelHtml: `<span class="mono"><strong>${esc(c.command)}</strong></span>`,
+      value: c.count,
+      rightHtml: `<strong>${fmtInt(c.count)}</strong> · ${c.sessions}s`,
+      color: 'var(--info)',
+    })), { empty: 'Sem comandos registrados.' });
+
+    const mcps = d.mcp_servers;
+    renderMetricList($('#mcpBars'), mcps.slice(0, 6).map(m => ({
+      label: m.server,
+      labelHtml: `<span class="mono"><strong>${esc(m.server)}</strong></span>`,
+      value: m.calls,
+      rightHtml: `<strong>${fmtInt(m.calls)}</strong> · ${m.error_rate_pct}% err`,
+      color: m.server === 'nimrod' ? '#6366f1' : '#38bdf8',
+    })), { empty: 'Nenhuma chamada MCP.' });
+
+    $('#mcpTableWrap').innerHTML = mcps.length ? `
+      <table>
+        <thead><tr><th>Servidor MCP</th><th class="r">Chamadas</th><th class="r">Erros</th><th class="r">Taxa Erro</th></tr></thead>
+        <tbody>
+          ${mcps.map(m => `
+            <tr>
+              <td class="mono"><strong>${esc(m.server)}</strong></td>
+              <td class="r num"><strong>${fmtInt(m.calls)}</strong></td>
+              <td class="r num">${fmtInt(m.errors)}</td>
+              <td class="r num"><span class="pill ${m.error_rate_pct >= 10 ? 'bad' : m.error_rate_pct > 0 ? 'warn' : ''}">${m.error_rate_pct}%</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Nenhum servidor MCP registrado.</div>';
+
+    const tls = d.tools;
+    $('#toolsCountPill').textContent = `${tls.length} tools`;
+    $('#toolsTableWrap').innerHTML = tls.length ? `
+      <table>
+        <thead><tr><th>Ferramenta</th><th>Origem</th><th class="r">Chamadas</th><th class="r">Erros</th><th class="r">Taxa Erro</th></tr></thead>
+        <tbody>
+          ${tls.map(t => `
+            <tr>
+              <td class="mono"><strong>${esc(t.tool)}</strong></td>
+              <td>${t.mcp_server ? `<span class="pill accent">mcp · ${esc(t.mcp_server)}</span>` : '<span class="dim">nativa</span>'}</td>
+              <td class="r num"><strong>${fmtInt(t.calls)}</strong></td>
+              <td class="r num">${fmtInt(t.errors)}</td>
+              <td class="r num">${t.errors > 0 ? `<span class="pill ${t.error_rate_pct >= 8 ? 'bad' : 'warn'}">${t.error_rate_pct}%</span>` : '<span class="dim">0%</span>'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Sem ferramentas registradas.</div>';
+  }
+
+  // ---------- TAB 5: TOKENS, COST & ERRORS ----------
+  function renderCostTab(d) {
+    const cov = d.kpis.coverage;
+    const notes = [];
+    if (cov.cost_agents.length) {
+      notes.push(`<strong>Custo:</strong> reportado por <code>${esc(cov.cost_agents.join(', '))}</code> (${cov.cost_session_pct}% das sessões) — equivalente de tabela/API, não necessariamente faturado.`);
+    } else {
+      notes.push(`<strong>Custo:</strong> nenhum agente neste recorte reportou custo.`);
+    }
+    if (cov.tokens_out_missing_agents.length) {
+      notes.push(`<strong>Tokens de saída:</strong> <code>${esc(cov.tokens_out_missing_agents.join(', '))}</code> não reporta <code>tokens_output</code>.`);
+    }
+    if (!cov.loc_available) {
+      notes.push(`<strong>LOC (+/-):</strong> <code>additions/deletions</code> ainda não são populados pelos adapters.`);
+    }
+    $('#coverageBanner').innerHTML = `${ICONS.info}<div class="notice-items">${notes.map(n => `<span>${n}</span>`).join('')}</div>`;
+
+    renderCostTimeline(d);
+    renderErrorsTimeline(d);
+
+    const byModel = [...d.models].sort((a, b) => (b.cost - a.cost) || ((b.tokens_input + b.tokens_output) - (a.tokens_input + a.tokens_output))).slice(0, 15);
+    $('#costByModelWrap').innerHTML = byModel.length ? `
+      <table>
+        <thead><tr><th>Modelo</th><th class="r">Sessões</th><th class="r">Tokens In</th><th class="r">Tokens Out</th><th class="r">Custo</th></tr></thead>
+        <tbody>
+          ${byModel.map(m => `
+            <tr>
+              <td class="mono trunc" style="max-width:210px" title="${esc(m.model)}"><strong>${esc(m.model)}</strong></td>
+              <td class="r num">${fmtInt(m.sessions)}</td>
+              <td class="r num">${fmtCompact(m.tokens_input)}</td>
+              <td class="r num">${fmtCompact(m.tokens_output)}</td>
+              <td class="r num"><strong>${m.cost > 0 ? fmtCost(m.cost) : '—'}</strong></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Sem dados.</div>';
+
+    const byProj = [...d.projects].sort((a, b) => (b.cost - a.cost) || ((b.tokens_input + b.tokens_output) - (a.tokens_input + a.tokens_output))).slice(0, 15);
+    $('#costByProjectWrap').innerHTML = byProj.length ? `
+      <table>
+        <thead><tr><th>Projeto</th><th class="r">Sessões</th><th class="r">Tokens</th><th class="r">Custo</th></tr></thead>
+        <tbody>
+          ${byProj.map(p => `
+            <tr class="${IS_STATIC ? '' : 'clickable'}" data-proj="${esc(p.project_path)}">
+              <td class="trunc" style="max-width:210px" title="${esc(p.project_path)}"><strong>${esc(p.project_name)}</strong></td>
+              <td class="r num">${fmtInt(p.sessions)}</td>
+              <td class="r num">${fmtCompact(p.tokens_input + p.tokens_output)}</td>
+              <td class="r num"><strong>${p.cost > 0 ? fmtCost(p.cost) : '—'}</strong></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Sem dados.</div>';
+    $$('#costByProjectWrap tr.clickable').forEach(tr => {
+      tr.addEventListener('click', () => applyQuickFilter({ project: tr.dataset.proj }));
+    });
+
+    $('#errorsTotalPill').textContent = `${fmtInt(d.errors.total)} erros (${d.kpis.error_rate_pct}%)`;
+    const eTools = d.errors.by_tool;
+    $('#errorsByToolWrap').innerHTML = eTools.length ? `
+      <table>
+        <thead><tr><th>Ferramenta</th><th class="r">Erros</th><th class="r">Total Calls</th><th class="r">Taxa Erro</th></tr></thead>
+        <tbody>
+          ${eTools.map(t => `
+            <tr>
+              <td class="mono"><strong>${esc(t.tool)}</strong></td>
+              <td class="r num" style="color:var(--bad)"><strong>${fmtInt(t.errors)}</strong></td>
+              <td class="r num muted">${fmtInt(t.total)}</td>
+              <td class="r num"><span class="pill ${t.error_rate_pct >= 10 ? 'bad' : 'warn'}">${t.error_rate_pct}%</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Nenhum erro registrado neste recorte.</div>';
+
+    const eSess = d.errors.top_sessions;
+    $('#errorsTopSessionsWrap').innerHTML = eSess.length ? `
+      <table>
+        <thead><tr><th>Sessão</th><th>Agente</th><th class="r">Erros</th><th class="r">Tools</th></tr></thead>
+        <tbody>
+          ${eSess.map(s => `
+            <tr class="${IS_STATIC ? '' : 'clickable'}" data-sid="${esc(s.id)}">
+              <td style="max-width:270px">
+                <div class="trunc"><strong>${esc(s.title)}</strong></div>
+                <div class="dim" style="font-size:11px;margin-top:1px">${esc(s.project_name)} · ${fmtDateTime(s.started_at)}</div>
+              </td>
+              <td>${agentBadge(s.agent)}</td>
+              <td class="r num" style="color:var(--bad)"><strong>${fmtInt(s.error_count)}</strong></td>
+              <td class="r num muted">${fmtInt(s.tool_count)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">Nenhuma sessão com erros.</div>';
+
+    $$('#errorsTopSessionsWrap tr.clickable').forEach(tr => {
+      tr.addEventListener('click', () => openDrawer(tr.dataset.sid));
+    });
+  }
+
+  function renderCostTimeline(d) {
+    const wrap = $('#costTimelineWrap');
+    const series = d.timeline.series;
+    if (!series.length) { wrap.innerHTML = '<div class="empty">Sem dados no período.</div>'; return; }
+    const isCost = state.costMetric === 'cost';
+    const vals = series.map(p => isCost ? p.cost : (p.tokens_input + p.tokens_output));
+    const maxV = Math.max(...vals, isCost ? 0.01 : 1);
+    const W = 780, H = 200, padL = 56, padR = 12, padT = 12, padB = 28;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const step = plotW / series.length;
+    const bw = Math.max(3, Math.min(20, step * 0.7));
+    const color = isCost ? '#f59e0b' : '#38bdf8';
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (plotH * i) / 4;
+      const v = maxV * (1 - i / 4);
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${i === 4 ? '' : '2 4'}"/>`;
+      svg += `<text class="svg-mono" x="${padL - 8}" y="${y + 3.5}" text-anchor="end" font-size="10">${isCost ? fmtCost(v) : fmtCompact(v)}</text>`;
+    }
+    const every = Math.max(1, Math.ceil(series.length / 8));
+    series.forEach((pt, idx) => {
+      const v = vals[idx];
+      const x = padL + idx * step + (step - bw) / 2;
+      const h = (v / maxV) * plotH;
+      svg += `<rect x="${x}" y="${padT + plotH - h}" width="${bw}" height="${Math.max(h, v > 0 ? 1 : 0)}" fill="${color}" rx="1.5"/>`;
+      svg += `<rect class="ct-col" data-idx="${idx}" x="${padL + idx * step}" y="${padT}" width="${step}" height="${plotH}" fill="transparent"/>`;
+      if (idx % every === 0 || idx === series.length - 1) {
+        svg += `<text class="svg-mono" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="10">${pt.bucket.slice(5)}</text>`;
+      }
+    });
+    svg += '</svg>';
+    wrap.innerHTML = svg;
+
+    wrap.querySelectorAll('.ct-col').forEach(el => {
+      const pt = series[Number(el.dataset.idx)];
+      el.addEventListener('mousemove', (ev) => {
+        showTip(ev, `
+          <div class="tt-title">${pt.bucket}</div>
+          <div class="tt-row"><span>Tokens In</span><strong class="num">${fmtCompact(pt.tokens_input)}</strong></div>
+          <div class="tt-row"><span>Tokens Out</span><strong class="num">${fmtCompact(pt.tokens_output)}</strong></div>
+          <div class="tt-row"><span>Custo Reportado</span><strong class="num">${fmtCost(pt.cost)}</strong></div>
+        `);
+      });
+      el.addEventListener('mouseleave', hideTip);
+    });
+  }
+
+  function renderErrorsTimeline(d) {
+    const wrap = $('#errorsTimelineWrap');
+    const list = (d.errors && d.errors.by_day) || [];
+    if (!list.length) { wrap.innerHTML = '<div class="empty">Nenhum erro no período.</div>'; return; }
+    const slice = list.slice(-60);
+    const maxV = Math.max(...slice.map(x => x.count), 1);
+    const W = 500, H = 200, padL = 36, padR = 10, padT = 12, padB = 28;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const step = plotW / slice.length;
+    const bw = Math.max(3, Math.min(14, step * 0.7));
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + (plotH * i) / 3;
+      const v = Math.round(maxV * (1 - i / 3));
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${i === 3 ? '' : '2 4'}"/>`;
+      svg += `<text class="svg-mono" x="${padL - 6}" y="${y + 3.5}" text-anchor="end" font-size="10">${v}</text>`;
+    }
+    const every = Math.max(1, Math.ceil(slice.length / 5));
+    slice.forEach((pt, idx) => {
+      const x = padL + idx * step + (step - bw) / 2;
+      const h = (pt.count / maxV) * plotH;
+      svg += `<rect x="${x}" y="${padT + plotH - h}" width="${bw}" height="${Math.max(h, 1)}" fill="var(--bad)" opacity="0.85" rx="1.5"/>`;
+      svg += `<rect class="et-col" data-idx="${idx}" x="${padL + idx * step}" y="${padT}" width="${step}" height="${plotH}" fill="transparent"/>`;
+      if (idx % every === 0 || idx === slice.length - 1) {
+        svg += `<text class="svg-mono" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="10">${pt.date.slice(5)}</text>`;
+      }
+    });
+    svg += '</svg>';
+    wrap.innerHTML = svg;
+
+    wrap.querySelectorAll('.et-col').forEach(el => {
+      const pt = slice[Number(el.dataset.idx)];
+      el.addEventListener('mousemove', (ev) => {
+        showTip(ev, `<div class="tt-title">${pt.date}</div><div class="tt-row"><span>Erros</span><strong class="num" style="color:var(--bad)">${fmtInt(pt.count)}</strong></div>`);
+      });
+      el.addEventListener('mouseleave', hideTip);
+    });
+  }
+
+  // ---------- TAB 6: EXPLORER & HEALTH ----------
+  function renderSessionRows(list, container) {
+    if (!list || !list.length) {
+      container.innerHTML = '<div class="empty">Nenhuma sessão encontrada.</div>';
+      return;
+    }
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Quando</th><th>Agente</th><th>Projeto</th><th>Título</th><th>Modelo</th>
+            <th class="r">Ativo</th><th class="r">Prompts</th><th class="r">Tools</th>
+            <th class="r">Erros</th><th class="r">Tokens</th><th class="r">Custo</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(s => `
+            <tr class="${IS_STATIC ? '' : 'clickable'}" data-sid="${esc(s.id)}">
+              <td class="num muted" style="white-space:nowrap">${fmtDateTime(s.started_at)}</td>
+              <td>${agentBadge(s.agent)}</td>
+              <td class="trunc" style="max-width:140px" title="${esc(s.project_path)}">${esc(s.project_name)}</td>
+              <td class="trunc" style="max-width:280px" title="${esc(s.title)}"><strong>${esc(s.title)}</strong></td>
+              <td class="mono dim trunc" style="max-width:130px" title="${esc(s.model)}">${esc(s.model || '—')}</td>
+              <td class="r num">${fmtDuration(s.active_ms)}</td>
+              <td class="r num">${fmtInt(s.prompt_count)}</td>
+              <td class="r num">${fmtInt(s.tool_count)}</td>
+              <td class="r num" style="color:${s.error_count ? 'var(--bad)' : 'var(--text-dim)'}">${s.error_count || 0}</td>
+              <td class="r num">${fmtCompact((s.tokens_input || 0) + (s.tokens_output || 0))}</td>
+              <td class="r num">${s.cost > 0 ? fmtCost(s.cost) : '<span class="dim">—</span>'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    container.querySelectorAll('tr.clickable').forEach(tr => {
+      tr.addEventListener('click', () => openDrawer(tr.dataset.sid));
+    });
+  }
+
+  function renderExplorer() {
+    const chip = $('#dateFilterChip');
+    if (state.expDate) { chip.style.display = 'inline-flex'; chip.textContent = `Dia: ${state.expDate} ✕`; }
+    else chip.style.display = 'none';
+
+    const r = state.expResult;
+    if (!r) return;
+    renderSessionRows(r.sessions, $('#explorerTableWrap'));
+    const start = r.total ? r.offset + 1 : 0;
+    const end = Math.min(r.offset + r.sessions.length, r.total);
+    $('#explorerPager').innerHTML = `
+      <span>Mostrando <strong class="num">${start}–${end}</strong> de <strong class="num">${fmtInt(r.total)}</strong> sessões</span>
+      <div style="display:flex;gap:6px">
+        <button id="pgPrev" ${r.offset <= 0 ? 'disabled' : ''}>← Anterior</button>
+        <button id="pgNext" ${end >= r.total ? 'disabled' : ''}>Próxima →</button>
+      </div>
+    `;
+    const prev = $('#pgPrev'), next = $('#pgNext');
+    if (prev) prev.addEventListener('click', () => { state.expOffset = Math.max(0, state.expOffset - state.expLimit); loadExplorer(); });
+    if (next) next.addEventListener('click', () => { state.expOffset += state.expLimit; loadExplorer(); });
+  }
+
+  function renderHighlights(d) {
+    renderSessionRows((d.highlights && d.highlights[state.hlKey]) || [], $('#highlightsTableWrap'));
+  }
+
+  function renderHealth(d) {
+    const h = d.meta.health;
+    $('#healthPath').textContent = `${h.db_path} · schema v${h.schema_version}`;
+    $('#healthBox').innerHTML = `
+      <div class="grid grid-2" style="gap:10px">
+        <div class="roi-kpi"><div class="kpi-label">Tamanho do DB</div><div class="num" style="font-size:20px;font-weight:700;margin-top:4px">${fmtBytes(h.db_size_bytes)}</div></div>
+        <div class="roi-kpi"><div class="kpi-label">Arquivos Vistos</div><div class="num" style="font-size:20px;font-weight:700;margin-top:4px">${fmtInt(h.seen_files)}</div></div>
+        <div class="roi-kpi"><div class="kpi-label">Sessões + Notas</div><div class="num" style="font-size:20px;font-weight:700;margin-top:4px">${fmtInt(h.total_sessions)} + ${fmtInt(h.total_notes)}</div></div>
+        <div class="roi-kpi"><div class="kpi-label">Total de Eventos</div><div class="num" style="font-size:20px;font-weight:700;margin-top:4px">${fmtInt(h.total_events)}</div></div>
+      </div>
+      <div style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;font-size:12px">
+          <span class="muted">Cobertura de Embeddings (busca semântica)</span>
+          <strong class="num">${fmtInt(h.total_embeddings)} (${h.embedding_coverage_pct}%)</strong>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, h.embedding_coverage_pct)}%"></div></div>
+      </div>
+      ${h.ingest_state.length ? `
+        <div style="margin-top:16px">
+          <h3 class="sub-h">Estado de Ingestão</h3>
+          <div class="table-shell"><table>
+            <thead><tr><th>Fonte</th><th class="r">Último Evento</th><th class="r">Atualizado</th></tr></thead>
+            <tbody>${h.ingest_state.map(s => `<tr><td class="mono">${esc(s.source)}</td><td class="r muted">${fmtDateTime(s.last_ts)}</td><td class="r muted">${fmtDateTime(s.updated_at)}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+      ` : ''}
+    `;
+
+    const kinds = Object.entries(d.event_kinds || {});
+    $('#sourcesBox').innerHTML = `
+      <div class="table-shell" style="margin-bottom:16px">
+        <table>
+          <thead><tr><th>Fonte</th><th class="r">Sessões</th><th class="r">Última Atividade</th><th class="r">Último Ingest</th></tr></thead>
+          <tbody>
+            ${h.sources.map(s => `
+              <tr>
+                <td>${agentBadge(s.agent)}</td>
+                <td class="r num"><strong>${fmtInt(s.sessions)}</strong></td>
+                <td class="r muted">${fmtDateTime(s.latest)}</td>
+                <td class="r muted">${fmtDateTime(s.last_ingested)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <h3 class="sub-h">Eventos no Recorte</h3>
+      <div class="metric-list" id="eventKindsBars"></div>
+    `;
+    renderMetricList($('#eventKindsBars'), kinds.map(([k, v]) => ({
+      label: k, labelHtml: `<span class="mono">${esc(k)}</span>`, value: v, rightHtml: `<strong>${fmtInt(v)}</strong>`, color: 'var(--accent)',
+    })));
+  }
+
+  // ---------- Session Drawer ----------
+  let drawerEvents = [], drawerKindFilter = 'all';
+
+  async function openDrawer(sid) {
+    if (IS_STATIC) return;
+    $('#drawerBackdrop').classList.add('open');
+    $('#drTitle').textContent = 'Carregando sessão…';
+    $('#drBadges').innerHTML = '';
+    $('#drMeta').textContent = '';
+    $('#drawerBody').innerHTML = '<div class="empty">Carregando…</div>';
+
+    try {
+      const res = await fetch('/api/session/' + encodeURIComponent(sid));
+      if (!res.ok) throw new Error('Sessão não encontrada');
+      const s = await res.json();
+      drawerEvents = s.events || [];
+      drawerKindFilter = 'all';
+
+      $('#drBadges').innerHTML = [
+        agentBadge(s.agent),
+        s.model ? `<span class="pill mono">${esc(s.model)}</span>` : '',
+        s.git_branch ? `<span class="pill mono">⎇ ${esc(s.git_branch)}</span>` : '',
+        s.error_count ? `<span class="pill bad">${s.error_count} erros</span>` : '',
+      ].join('');
+      $('#drTitle').textContent = s.title || '(sem título)';
+      $('#drMeta').textContent = `${s.project_path || s.project_name || '—'} · ${fmtDateTime(s.started_at)} → ${fmtDateTime(s.ended_at)}`;
+
+      const kinds = Object.entries(s.event_kinds || {});
+      $('#drawerBody').innerHTML = `
+        <div class="dr-stats">
+          <div class="dr-stat"><div class="kpi-label">Ativo / Relógio</div><div class="num" style="font-size:16px;font-weight:700;margin-top:3px">${fmtDuration(s.active_ms)}</div><div class="dim" style="font-size:11px">relógio ${fmtDuration(s.duration_ms)}</div></div>
+          <div class="dr-stat"><div class="kpi-label">Prompts / Tools</div><div class="num" style="font-size:16px;font-weight:700;margin-top:3px">${fmtInt(s.prompt_count)} / ${fmtInt(s.tool_count)}</div><div class="dim" style="font-size:11px">${fmtInt(s.file_count)} arquivos</div></div>
+          <div class="dr-stat"><div class="kpi-label">Tokens · Custo</div><div class="num" style="font-size:16px;font-weight:700;margin-top:3px">${fmtCompact(s.tokens_input)} / ${fmtCompact(s.tokens_output)}</div><div class="dim" style="font-size:11px">custo ${fmtCost(s.cost)}</div></div>
+        </div>
+        ${s.summary ? `<div><h3 class="sub-h">Resumo</h3><div class="summary-box">${esc(s.summary)}</div></div>` : ''}
+        ${s.top_files && s.top_files.length ? `
+          <div>
+            <h3 class="sub-h">Arquivos Tocados (${s.top_files.length})</h3>
+            <div class="chip-list">${s.top_files.map(f => `<span class="chip mono" title="${esc(f.path)}">${esc(f.path.split('/').slice(-2).join('/'))} · ${f.count}</span>`).join('')}</div>
+          </div>
+        ` : ''}
+        <div>
+          <h3 class="sub-h">Timeline de Eventos (${fmtInt(s.total_events)}${s.events_truncated ? ' — mostrando ' + drawerEvents.length : ''})</h3>
+          <div class="chip-list" id="drKindChips" style="margin-bottom:12px">
+            <span class="chip active" data-k="all">Todos (${drawerEvents.length})</span>
+            ${kinds.map(([k, v]) => `<span class="chip" data-k="${esc(k)}">${esc(k)} (${v})</span>`).join('')}
+          </div>
+          <div class="ev-timeline" id="drEventList"></div>
+        </div>
+      `;
+      renderDrawerEvents();
+      $$('#drKindChips .chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          drawerKindFilter = ch.dataset.k;
+          $$('#drKindChips .chip').forEach(x => x.classList.toggle('active', x === ch));
+          renderDrawerEvents();
+        });
+      });
+    } catch (err) {
+      $('#drawerBody').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+    }
+  }
+
+  function renderDrawerEvents() {
+    const list = drawerKindFilter === 'all' ? drawerEvents : drawerEvents.filter(e => e.kind === drawerKindFilter);
+    const box = $('#drEventList');
+    if (!list.length) { box.innerHTML = '<div class="empty">Nenhum evento deste tipo.</div>'; return; }
+    box.innerHTML = list.map(e => `
+      <div class="ev-item kind-${esc(e.kind)}">
+        <div class="ev-meta">
+          <span class="trunc"><strong>${esc(e.kind)}</strong>${e.tool ? ' · <span class="mono">' + esc(e.tool) + '</span>' : ''}${e.target ? ' → <span class="mono">' + esc(e.target.slice(0, 90)) + '</span>' : ''}</span>
+          <span class="num" style="flex-shrink:0">${e.ts ? fmtDateTime(e.ts) : ''}</span>
+        </div>
+        ${e.text ? `<div class="ev-text">${esc(e.text)}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function closeDrawer() { $('#drawerBackdrop').classList.remove('open'); }
+  $('#btnCloseDrawer').addEventListener('click', closeDrawer);
+  $('#drawerBackdrop').addEventListener('click', (e) => { if (e.target === $('#drawerBackdrop')) closeDrawer(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+  // ---------- Tabs & Filters wiring ----------
+  function switchTab(tab) {
+    state.tab = tab;
+    $$('#tabBar .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+    if (tab === 'explorer') loadExplorer();
+  }
+  $$('#tabBar .tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  $$('#periodSeg button').forEach(b => b.addEventListener('click', () => applyQuickFilter({ days: b.dataset.days })));
+  $('#fAgent').addEventListener('change', (e) => applyQuickFilter({ agent: e.target.value }));
+  $('#fProject').addEventListener('change', (e) => applyQuickFilter({ project: e.target.value }));
+  $('#fModel').addEventListener('change', (e) => applyQuickFilter({ model: e.target.value }));
+  $('#fExcludeContainers').addEventListener('change', (e) => applyQuickFilter({ exclude_containers: e.target.checked }));
+  $('#btnReset').addEventListener('click', () => applyQuickFilter({ days: 'all', agent: 'all', project: 'all', model: 'all', exclude_containers: false }));
+  $('#btnRefresh').addEventListener('click', loadDashboard);
+
+  $$('#heatMetricSeg button').forEach(b => b.addEventListener('click', () => {
+    state.heatMetric = b.dataset.m;
+    $$('#heatMetricSeg button').forEach(x => x.classList.toggle('active', x === b));
+    if (state.data) renderHeatmap(state.data);
+  }));
+  $$('#tlMetricSeg button').forEach(b => b.addEventListener('click', () => {
+    state.tlMetric = b.dataset.m;
+    $$('#tlMetricSeg button').forEach(x => x.classList.toggle('active', x === b));
+    if (state.data) renderTimeline(state.data);
+  }));
+  $$('#costMetricSeg button').forEach(b => b.addEventListener('click', () => {
+    state.costMetric = b.dataset.m;
+    $$('#costMetricSeg button').forEach(x => x.classList.toggle('active', x === b));
+    if (state.data) renderCostTimeline(state.data);
+  }));
+  $$('#hlSeg button').forEach(b => b.addEventListener('click', () => {
+    state.hlKey = b.dataset.k;
+    $$('#hlSeg button').forEach(x => x.classList.toggle('active', x === b));
+    if (state.data) renderHighlights(state.data);
+  }));
+
+  $('#modelSearch').addEventListener('input', () => { if (state.data) renderModelsTable(); });
+  $('#projectSearch').addEventListener('input', () => { if (state.data) renderProjectsTable(); });
+
+  let expTimer = null;
+  $('#expQuery').addEventListener('input', (e) => {
+    state.expQuery = e.target.value;
+    state.expOffset = 0;
+    clearTimeout(expTimer);
+    expTimer = setTimeout(loadExplorer, 180);
+  });
+  $('#expSort').addEventListener('change', (e) => { state.expSort = e.target.value; state.expOffset = 0; loadExplorer(); });
+  $('#expIncludeNotes').addEventListener('change', (e) => { state.expIncludeNotes = e.target.checked; state.expOffset = 0; loadExplorer(); });
+  $('#dateFilterChip').addEventListener('click', () => { state.expDate = null; state.expOffset = 0; loadExplorer(); });
+
+  applyTheme(localStorage.getItem('nimrod_theme') || 'dark');
+  loadDashboard();
+})();
+</script>
+</body>
+</html>

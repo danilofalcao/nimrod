@@ -125,6 +125,39 @@ nimrod context --project other-repo  # ... for another project, by folder name
 nimrod search "race condition in the parser"
 nimrod recent --agent codex
 nimrod stats
+nimrod dashboard                   # interactive local analytics dashboard
+nimrod dashboard --export stats.html  # standalone static HTML report
+```
+
+---
+
+## Analytics dashboard
+
+An on-demand local web dashboard that reads `~/.nimrod/work.db` in read-only mode (no background daemon, no external CDN dependencies). It opens in your browser and stops with `Ctrl+C`.
+
+From the repo directory:
+
+```sh
+.venv/bin/nimrod dashboard
+```
+
+Optional — link `nimrod` onto your `PATH` once so you can run `nimrod dashboard` from anywhere:
+
+```sh
+ln -sf "$(pwd)/.venv/bin/nimrod" ~/.local/bin/nimrod
+```
+
+Useful flags:
+
+```sh
+nimrod dashboard --ingest                  # run ingest before opening
+nimrod dashboard --days 30                 # start filtered to the last 30 days
+nimrod dashboard --exclude-containers      # hide generic dirs like ~ and /tmp
+nimrod dashboard --agent pi                # start filtered to one agent
+nimrod dashboard --project my-repo         # start filtered to one project
+nimrod dashboard --no-open --port 8765     # start the server without opening the browser
+nimrod dashboard --export ~/nimrod.html    # export a self-contained static HTML snapshot
+nimrod dashboard --json                    # print the computed analytics JSON to stdout
 ```
 
 ---
@@ -161,6 +194,7 @@ Available commands (`nimrod --help` for full flags):
 | `nimrod context [--project] [--limit]` | The project brief (what the model fetches via `work_context`). |
 | `nimrod session <id> [--json]` | Full detail of one session. |
 | `nimrod stats [--json]` | Worklog statistics. |
+| `nimrod dashboard [--port N] [--days N] [--agent A] [--project P] [--ingest] [--no-open] [--export FILE] [--json]` | On-demand interactive local analytics dashboard (or static HTML export). |
 | `nimrod embed [--batch] [--limit]` | Compute embeddings for pending sessions. |
 | `nimrod serve` | Run the MCP server on stdio. |
 | `nimrod install [--dry-run]` | Wire hooks/extension and MCP into the agents. |

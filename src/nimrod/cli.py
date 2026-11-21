@@ -171,6 +171,70 @@ def cmd_stats(args) -> int:
     return 0
 
 
+def cmd_dashboard(args) -> int:
+    from .analytics import compute_dashboard, connect_readonly
+    from .dashboard import export_dashboard, serve_dashboard
+
+    cfg = _config(args)
+    if args.ingest:
+        run_ingest(
+            cfg,
+            semantic=False,
+            progress=(lambda m: print(m, file=sys.stderr)),
+        )
+
+    if args.json:
+        if not cfg.db_path.exists():
+            print(f"Nimrod database not found at {cfg.db_path}.", file=sys.stderr)
+            return 1
+        conn = connect_readonly(cfg.db_path)
+        try:
+            payload = compute_dashboard(
+                conn,
+                days=args.days,
+                agent=args.agent,
+                project=args.project,
+                model=args.model,
+                exclude_containers=args.exclude_containers,
+                db_path=cfg.db_path,
+            )
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        finally:
+            conn.close()
+        return 0
+
+    if args.export:
+        if not cfg.db_path.exists():
+            print(f"Nimrod database not found at {cfg.db_path}.", file=sys.stderr)
+            return 1
+        out = export_dashboard(
+            cfg,
+            args.export,
+            days=args.days,
+            agent=args.agent,
+            project=args.project,
+            model=args.model,
+            exclude_containers=args.exclude_containers,
+        )
+        print(f"Exported dashboard to {out}")
+        return 0
+
+    initial_filters = {
+        "days": args.days,
+        "agent": args.agent or "all",
+        "project": args.project or "all",
+        "model": args.model or "all",
+        "exclude_containers": bool(args.exclude_containers),
+    }
+    return serve_dashboard(
+        cfg,
+        host=args.host,
+        port=args.port,
+        open_browser=not args.no_open,
+        initial_filters=initial_filters,
+    )
+
+
 def cmd_embed(args) -> int:
     cfg = _config(args)
     conn, store = _open(cfg, semantic=True)
@@ -447,6 +511,21 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("stats", help="database statistics")
     _add_common(p)
     p.set_defaults(func=cmd_stats)
+
+    p = sub.add_parser("dashboard", help="open an interactive local analytics dashboard")
+    _add_common(p)
+    p.add_argument("--host", default="127.0.0.1", help="bind host (default: 127.0.0.1)")
+    p.add_argument("--port", type=int, default=None, help="bind port (default: 8765, fallback to free port)")
+    p.add_argument("--no-open", action="store_true", help="do not open the browser automatically")
+    p.add_argument("--ingest", action="store_true", help="run ingest before starting the dashboard")
+    p.add_argument("--days", type=int, default=None, help="initial time window in days")
+    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi"], help="initial agent filter")
+    p.add_argument("--project", help="initial project filter")
+    p.add_argument("--model", help="initial model filter")
+    p.add_argument("--exclude-containers", action="store_true",
+                   help="hide container directories like ~ and /tmp")
+    p.add_argument("--export", metavar="FILE", help="export a standalone static HTML report and exit")
+    p.set_defaults(func=cmd_dashboard)
 
     p = sub.add_parser("embed", help="compute embeddings for sessions missing them")
     _add_common(p)
