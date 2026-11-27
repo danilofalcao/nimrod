@@ -478,7 +478,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common(p)
     p.add_argument("query", nargs="+")
     p.add_argument("--project")
-    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi"])
+    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi", "hermes"])
     p.add_argument("--since-days", type=float)
     p.add_argument("--limit", type=int, default=8)
     p.add_argument("--no-semantic", action="store_true")
@@ -487,7 +487,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("recent", help="most recent sessions")
     _add_common(p)
     p.add_argument("--project")
-    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi"])
+    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi", "hermes"])
     p.add_argument("--limit", type=int, default=10)
     p.set_defaults(func=cmd_recent)
 
@@ -519,7 +519,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-open", action="store_true", help="do not open the browser automatically")
     p.add_argument("--ingest", action="store_true", help="run ingest before starting the dashboard")
     p.add_argument("--days", type=int, default=None, help="initial time window in days")
-    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi"], help="initial agent filter")
+    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi", "hermes"], help="initial agent filter")
     p.add_argument("--project", help="initial project filter")
     p.add_argument("--model", help="initial model filter")
     p.add_argument("--exclude-containers", action="store_true",
