@@ -25,7 +25,6 @@ from .config import Config
 
 REPO_HOOKS = Path(__file__).resolve().parent.parent.parent / "hooks"
 
-PI_MCP_PACKAGE = "npm:pi-mcp-adapter"
 
 
 def _bin() -> str:
@@ -251,21 +250,6 @@ def install_pi_extension(config: Config, binary: str, dry: bool) -> Path:
     return target
 
 
-def _ensure_pi_mcp_adapter(config: Config, dry: bool) -> None:
-    """Pi reads ``mcp.json`` through the ``pi-mcp-adapter`` package."""
-    path = config.pi_root / "settings.json"
-    data = _load_json(path)
-    if data is None:
-        print(f"could not parse {path}; add {PI_MCP_PACKAGE!r} to its "
-              "\"packages\" list manually", file=sys.stderr)
-        return
-    packages = data.setdefault("packages", [])
-    if any("pi-mcp-adapter" in str(p) for p in packages):
-        return
-    packages.append(PI_MCP_PACKAGE)
-    _save_json(path, data, dry)
-
-
 def install_pi_mcp(config: Config, binary: str, dry: bool) -> None:
     path = config.pi_root / "mcp.json"
     data = _load_json(path)
@@ -280,7 +264,6 @@ def install_pi_mcp(config: Config, binary: str, dry: bool) -> None:
     else:
         servers["nimrod"] = entry
         _save_json(path, data, dry)
-    _ensure_pi_mcp_adapter(config, dry)
 
 
 def install_all(config: Config, dry: bool = False) -> None:

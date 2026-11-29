@@ -55,7 +55,7 @@ The `SessionEnd` hook (and Pi's `session_shutdown`) also re-runs ingest *with em
 | Antigravity (`agy`) | Hooks in `~/.config/antigravity/antigravity-cli/settings.json` | `session-start` + `session-end` + `prompt-submit` | `agy mcp add`             |
 | Codex      | Hooks in `~/.codex/hooks.json`                 | same                                                 | `codex mcp add`                      |
 | OpenCode   | Plugin `~/.config/opencode/plugins/nimrod-context.js` | on the next session open (the plugin triggers ingest) | `opencode.jsonc` (an `mcp` block) |
-| Pi         | TS extension `extensions/nimrod.ts`            | `session_start` + `session_shutdown` (background)    | `~/.pi/agent/mcp.json` + `pi-mcp-adapter` package |
+| Pi         | TS extension `extensions/nimrod.ts`            | `session_start` + `session_shutdown` (background)    | `~/.pi/agent/mcp.json` (pi's own MCP support) |
 
 ---
 
@@ -65,7 +65,7 @@ The `SessionEnd` hook (and Pi's `session_shutdown`) also re-runs ingest *with em
 
 - Python **>= 3.11** (tested on 3.11 – 3.14)
 - The agents installed: Claude Code (`claude`), Codex (`codex`), OpenCode, the Antigravity CLI (`agy`, optional), and Pi
-- Node, for Pi only (the extension is TypeScript); the `pi-mcp-adapter` package is included automatically
+- Node, for Pi only (the extension is TypeScript)
 
 ### Recommended: `./bootstrap.sh`
 
@@ -104,7 +104,7 @@ python3 -m venv .venv
 | Antigravity | `~/.config/antigravity/antigravity-cli/settings.json` — same three hook events, same command, `agy` as the agent argument + `agy mcp add nimrod` |
 | Codex       | `~/.codex/hooks.json` — the three events + MCP                           |
 | OpenCode    | `~/.config/opencode/plugins/nimrod-context.js` + an `"mcp"` block in `~/.config/opencode/opencode.jsonc` |
-| Pi          | `$PI_CODING_AGENT_DIR/extensions/nimrod.ts` (default `~/.pi/agent/extensions/nimrod.ts`) + `~/.pi/agent/mcp.json` + ensures `pi-mcp-adapter` is in `settings.json` |
+| Pi          | `$PI_CODING_AGENT_DIR/extensions/nimrod.ts` (default `~/.pi/agent/extensions/nimrod.ts`) + the `nimrod` server in `~/.pi/agent/mcp.json` |
 
 Preview what will be written without touching anything:
 

@@ -22,15 +22,17 @@ def test_install_pi_mcp_merges_and_is_idempotent(tmp_path):
     assert data["mcpServers"]["nimrod"] == {"command": "/opt/nimrod", "args": ["serve"]}
     assert data["mcpServers"]["other"]["command"] == "other"
 
-    settings = json.loads((config.pi_root / "settings.json").read_text(encoding="utf-8"))
-    assert "npm:pi-mcp-adapter" in settings["packages"]
+    # `pi` reads mcp.json natively; no adapter package is registered (an adapter
+    # would shadow the built-in `mcp` command).
+    settings_path = config.pi_root / "settings.json"
+    if settings_path.exists():
+        settings = json.loads(settings_path.read_text(encoding="utf-8"))
+        assert "npm:pi-mcp-adapter" not in settings.get("packages", [])
 
     # Second run must not duplicate anything.
     install_pi_mcp(config, "/opt/nimrod", dry=False)
     data2 = json.loads(mcp_path.read_text(encoding="utf-8"))
     assert list(data2["mcpServers"]).count("nimrod") == 1
-    settings2 = json.loads((config.pi_root / "settings.json").read_text(encoding="utf-8"))
-    assert settings2["packages"].count("npm:pi-mcp-adapter") == 1
 
 
 def test_install_pi_extension_renders_binary(tmp_path):
