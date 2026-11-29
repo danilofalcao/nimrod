@@ -164,6 +164,26 @@ def install_codex_mcp(binary: str, dry: bool) -> None:
     _run(["codex", "mcp", "add", "nimrod", "--", binary, "serve"], dry)
 
 
+def agy_settings_path() -> Path:
+    """``agy`` reads ``antigravity-cli/settings.json`` under the XDG config dir."""
+    base = os.environ.get("XDG_CONFIG_HOME")
+    root = Path(base) if base else Path.home() / ".config"
+    return root / "antigravity" / "antigravity-cli" / "settings.json"
+
+
+def install_agy_mcp(binary: str, dry: bool) -> None:
+    """Register the recall MCP server with the official CLI.
+
+    ``agy mcp add`` writes its own config, so there is no file to merge and no
+    schema to guess. Idempotent: remove first, then add.
+    """
+    if not shutil.which("agy"):
+        print("agy not found; skipping Antigravity MCP registration", file=sys.stderr)
+        return
+    _run(["agy", "mcp", "remove", "nimrod"], dry)
+    _run(["agy", "mcp", "add", "nimrod", binary, "serve"], dry)
+
+
 def install_opencode_mcp(binary: str, dry: bool) -> None:
     path = Path.home() / ".config" / "opencode" / "opencode.jsonc"
     if not path.exists():
@@ -270,9 +290,11 @@ def install_all(config: Config, dry: bool = False) -> None:
 
     _merge_hooks_json(Path.home() / ".claude" / "settings.json", script, "claude", dry)
     _merge_hooks_json(Path.home() / ".codex" / "hooks.json", script, "codex", dry)
+    _merge_hooks_json(agy_settings_path(), script, "agy", dry)
     install_opencode_plugin(binary, dry)
 
     install_claude_mcp(binary, dry)
+    install_agy_mcp(binary, dry)
     install_codex_mcp(binary, dry)
     install_opencode_mcp(binary, dry)
     install_pi_extension(config, binary, dry)
@@ -283,4 +305,6 @@ def install_all(config: Config, dry: bool = False) -> None:
         print("Done. Notes:")
         print("  - Codex marks new/changed hooks as untrusted: run /hooks in Codex to trust it.")
         print("  - Restart Claude Code / Codex / OpenCode / Pi so hooks, extension and MCP reload.")
+        print("  - Antigravity: `agy mcp list` shows nimrod; its hooks live in")
+        print(f"    {agy_settings_path()}")
         print("  - First run backfills history: `nimrod ingest --force` then `nimrod embed`.")

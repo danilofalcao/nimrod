@@ -1,6 +1,6 @@
 #!/bin/sh
 # Nimrod agent hook (installed by `nimrod install`).
-# Usage: nimrod-hook.sh <session-start|session-end> <claude|codex|opencode>
+# Usage: nimrod-hook.sh <session-start|session-end|prompt-submit> <agy|claude|codex|opencode>
 #
 # Reads the hook payload from stdin, finds the working directory, refreshes the
 # worklog and (on session start) prints context in the shape the calling agent

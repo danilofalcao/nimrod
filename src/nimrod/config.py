@@ -40,6 +40,19 @@ class Config:
             os.environ.get("PI_CODING_AGENT_DIR", Path.home() / ".pi" / "agent")
         )
     )
+    # The official Antigravity CLI keeps its state under ~/.gemini/antigravity-cli;
+    # `agy` has no documented home override, so NIMROD_AGY_HOME is nimrod's own.
+    agy_root: Path = field(
+        default_factory=lambda: Path(
+            os.environ.get(
+                "NIMROD_AGY_HOME",
+                Path(
+                    os.environ.get("GEMINI_DIR", Path.home() / ".gemini")
+                )
+                / "antigravity-cli",
+            )
+        )
+    )
     embedding_model: str = field(
         default_factory=lambda: os.environ.get(
             "NIMROD_EMBED_MODEL",
@@ -56,6 +69,10 @@ class Config:
         if override:
             return Path(override).expanduser()
         return self.pi_root / "sessions"
+
+    @property
+    def agy_conversations(self) -> Path:
+        return self.agy_root / "conversations"
 
     @property
     def db_path(self) -> Path:

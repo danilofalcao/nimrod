@@ -3,9 +3,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-Cross-session work memory shared by Claude Code, Codex, OpenCode and Pi. It reads each agent's local session store (read-only), normalizes it into a single worklog, advertises itself at session start (without injecting the worklog), and exposes hybrid (lexical + semantic) recall through MCP.
+Cross-session work memory shared by Claude Code, Codex, OpenCode, Pi and the official Antigravity CLI (`agy`). It reads each agent's local session store (read-only), normalizes it into a single worklog, advertises itself at session start (without injecting the worklog), and exposes hybrid (lexical + semantic) recall through MCP.
 
-When you work across agents — Claude Code today, Codex tomorrow, OpenCode or Pi in between — each agent currently starts cold. Nimrod fixes that.
+When you work across agents — Claude Code today, Antigravity or Codex tomorrow, OpenCode or Pi in between — each agent currently starts cold. Nimrod fixes that.
 
 ---
 
@@ -15,6 +15,7 @@ When you work across agents — Claude Code today, Codex tomorrow, OpenCode or P
    - Claude Code: `~/.claude/projects/<slug>/*.jsonl`
    - Codex: `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (+ `~/.codex/state_5.sqlite`)
    - OpenCode: `~/.local/share/opencode/opencode.db` (SQLite)
+   - Antigravity CLI (`agy`): `~/.gemini/antigravity-cli/conversations/<id>.db` (SQLite + protobuf steps), with `conversation_summaries.db` and `history.jsonl` as the fallback for compacted conversations
    - Pi: `~/.pi/agent/sessions/.../*.jsonl`
 2. **A single worklog.** Every session becomes one normalized record (agent, project, title, summary, events: prompts, file edits, commands, outcomes) in `~/.nimrod/work.db` (SQLite), plus local embeddings for semantic search.
 3. **Awareness on first call.** When you open a session, Nimrod tells the model that the worklog exists and when to consult it — but injects no worklog content. The model reaches for `work_context` or `work_search` when it actually lacks context, so a greeting never triggers a recall.
@@ -51,6 +52,7 @@ The `SessionEnd` hook (and Pi's `session_shutdown`) also re-runs ingest *with em
 | Agent      | Session start                                  | Capture                                              | MCP registration                     |
 |------------|------------------------------------------------|------------------------------------------------------|--------------------------------------|
 | Claude Code| Hooks in `~/.claude/settings.json`             | `session-start` + `session-end` + `prompt-submit`    | `claude mcp add` (user scope)        |
+| Antigravity (`agy`) | Hooks in `~/.config/antigravity/antigravity-cli/settings.json` | `session-start` + `session-end` + `prompt-submit` | `agy mcp add`             |
 | Codex      | Hooks in `~/.codex/hooks.json`                 | same                                                 | `codex mcp add`                      |
 | OpenCode   | Plugin `~/.config/opencode/plugins/nimrod-context.js` | on the next session open (the plugin triggers ingest) | `opencode.jsonc` (an `mcp` block) |
 | Pi         | TS extension `extensions/nimrod.ts`            | `session_start` + `session_shutdown` (background)    | `~/.pi/agent/mcp.json` + `pi-mcp-adapter` package |
@@ -62,7 +64,7 @@ The `SessionEnd` hook (and Pi's `session_shutdown`) also re-runs ingest *with em
 ### Requirements
 
 - Python **>= 3.11** (tested on 3.11 – 3.14)
-- The agents installed: Claude Code (`claude`), Codex (`codex`), OpenCode, and Pi
+- The agents installed: Claude Code (`claude`), Codex (`codex`), OpenCode, the Antigravity CLI (`agy`, optional), and Pi
 - Node, for Pi only (the extension is TypeScript); the `pi-mcp-adapter` package is included automatically
 
 ### Recommended: `./bootstrap.sh`
@@ -99,6 +101,7 @@ python3 -m venv .venv
 |-------------|--------------------------------------------------------------------------|
 | Shared      | `~/.hooks/nimrod-hook.sh` (shared hook script; uses `NIMROD_BIN`)        |
 | Claude Code | `~/.claude/settings.json` — `SessionStart` (25 s), `SessionEnd` (3 s, background), `UserPromptSubmit` (10 s) + user-scoped MCP |
+| Antigravity | `~/.config/antigravity/antigravity-cli/settings.json` — same three hook events, same command, `agy` as the agent argument + `agy mcp add nimrod` |
 | Codex       | `~/.codex/hooks.json` — the three events + MCP                           |
 | OpenCode    | `~/.config/opencode/plugins/nimrod-context.js` + an `"mcp"` block in `~/.config/opencode/opencode.jsonc` |
 | Pi          | `$PI_CODING_AGENT_DIR/extensions/nimrod.ts` (default `~/.pi/agent/extensions/nimrod.ts`) + `~/.pi/agent/mcp.json` + ensures `pi-mcp-adapter` is in `settings.json` |
@@ -111,7 +114,7 @@ nimrod install --dry-run
 
 ### After installation
 
-1. **Restart** Claude Code, Codex, OpenCode, and/or Pi (hooks, the extension and MCP only reload then).
+1. **Restart** Claude Code, Codex, OpenCode, Antigravity (`agy`) and/or Pi (hooks, the extension and MCP only reload then).
 2. **In Codex:** run `/hooks` — Codex marks new/changed hooks as untrusted; trust `nimrod-hook.sh`.
 3. (Already done by `bootstrap.sh` — if you installed manually:) backfill history.
 
@@ -208,7 +211,7 @@ Available commands (`nimrod --help` for full flags):
 |------|---------|
 | `~/.nimrod/work.db` | The worklog (SQLite). |
 | `~/.nimrod/cache` | Embedding cache. |
-| `~/.hooks/nimrod-hook.sh` | Shared hook script (Claude/Codex/OpenCode). |
+| `~/.hooks/nimrod-hook.sh` | Shared hook script (Agy/Claude/Codex/OpenCode). |
 
 ---
 
@@ -241,7 +244,7 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Tests cover every agent's parser (Claude, Codex, OpenCode, Pi), the store (write, search, context, stats) and Pi install idempotency. CI runs the suite on Python 3.11 – 3.14.
+Tests cover every agent's parser (Agy, Claude, Codex, OpenCode, Pi), the store (write, search, context, stats) and Pi install idempotency. CI runs the suite on Python 3.11 – 3.14.
 
 ---
 

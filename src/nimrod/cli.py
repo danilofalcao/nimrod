@@ -399,7 +399,7 @@ def _prompt_submit(args, cfg: Config) -> int:
 
 
 def cmd_hook(args) -> int:
-    """Entry point used by the Claude/Codex/OpenCode/Pi integrations.
+    """Entry point used by the Agy/Claude/Codex/OpenCode/Pi integrations.
 
     ``session-start`` refreshes the log then emits context in the shape the
     calling CLI expects; ``session-end`` only refreshes.
@@ -434,7 +434,7 @@ def cmd_hook(args) -> int:
         return 0
     text = AWARENESS
 
-    if args.agent == "claude":
+    if args.agent in ("claude", "agy"):
         payload = {
             "hookSpecificOutput": {
                 "hookEventName": "SessionStart",
@@ -468,7 +468,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("ingest", help="scan agent stores and update the worklog")
     _add_common(p)
     p.add_argument("--force", action="store_true", help="reparse everything")
-    p.add_argument("--agent", action="append", choices=["claude", "codex", "opencode", "pi"])
+    p.add_argument("--agent", action="append", choices=["agy", "claude", "codex", "opencode", "pi"])
     p.add_argument("--project", help="only sessions under this path")
     p.add_argument("--no-semantic", action="store_true")
     p.add_argument("--quiet", action="store_true")
@@ -478,7 +478,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common(p)
     p.add_argument("query", nargs="+")
     p.add_argument("--project")
-    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi", "hermes"])
+    p.add_argument("--agent", choices=["agy", "claude", "codex", "opencode", "pi", "hermes"])
     p.add_argument("--since-days", type=float)
     p.add_argument("--limit", type=int, default=8)
     p.add_argument("--no-semantic", action="store_true")
@@ -487,7 +487,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("recent", help="most recent sessions")
     _add_common(p)
     p.add_argument("--project")
-    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi", "hermes"])
+    p.add_argument("--agent", choices=["agy", "claude", "codex", "opencode", "pi", "hermes"])
     p.add_argument("--limit", type=int, default=10)
     p.set_defaults(func=cmd_recent)
 
@@ -519,7 +519,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-open", action="store_true", help="do not open the browser automatically")
     p.add_argument("--ingest", action="store_true", help="run ingest before starting the dashboard")
     p.add_argument("--days", type=int, default=None, help="initial time window in days")
-    p.add_argument("--agent", choices=["claude", "codex", "opencode", "pi", "hermes"], help="initial agent filter")
+    p.add_argument("--agent", choices=["agy", "claude", "codex", "opencode", "pi", "hermes"], help="initial agent filter")
     p.add_argument("--project", help="initial project filter")
     p.add_argument("--model", help="initial model filter")
     p.add_argument("--exclude-containers", action="store_true",
@@ -542,7 +542,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("hook", help="internal: invoked by agent integrations")
     p.add_argument("event", choices=["session-start", "session-end", "prompt-submit"])
-    p.add_argument("--agent", default="claude", choices=["claude", "codex", "opencode", "pi"])
+    p.add_argument("--agent", default="claude", choices=["agy", "claude", "codex", "opencode", "pi"])
     p.add_argument("--project")
     p.add_argument("--limit", type=int, default=1)
     p.add_argument("--semantic", action="store_true",

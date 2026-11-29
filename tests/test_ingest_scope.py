@@ -32,6 +32,7 @@ def _config(tmp_path):
         codex_root=tmp_path / "codex",
         opencode_data=tmp_path / "opencode",
         pi_root=tmp_path / "pi",
+        agy_root=tmp_path / "agy",
     )
 
 
